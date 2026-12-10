@@ -112,7 +112,7 @@ const Main = ({ hideDataFetch = false }) => {
       <MainContainer>
         <Container>
           <MainBlock>
-            <Loader text="Загружаем задачи..." size="large" />
+            <Loader text="Загружаем задачи..." size="large" inline />
             <SkeletonGrid>
               {SKELETON_COLUMNS.map((column) => (
                 <SkeletonColumn key={column}>

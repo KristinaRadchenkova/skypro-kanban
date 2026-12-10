@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import * as S from "./ConfirmModal.styled";
 
 const ConfirmModal = ({
@@ -71,7 +72,7 @@ const ConfirmModal = ({
     if (!isLoading) onCancel?.();
   };
 
-  return (
+  return createPortal(
     <S.ConfirmOverlay onClick={handleOverlayClick}>
       <S.ConfirmContainer
         ref={containerRef}
@@ -108,7 +109,8 @@ const ConfirmModal = ({
           </S.CancelButton>
         </S.ButtonGroup>
       </S.ConfirmContainer>
-    </S.ConfirmOverlay>
+    </S.ConfirmOverlay>,
+    document.body,
   );
 };
 

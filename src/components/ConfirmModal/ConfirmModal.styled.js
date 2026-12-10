@@ -34,6 +34,7 @@ export const ConfirmOverlay = styled.div`
   align-items: center;
   padding: 20px;
   z-index: 1000;
+  pointer-events: auto;
   animation: ${overlayFade} 150ms ease-out;
 `;
 

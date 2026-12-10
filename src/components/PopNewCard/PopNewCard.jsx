@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import * as S from "./PopNewCard.styled";
 import Calendar from "../Calendar/Calendar.jsx";
+import ConfirmModal from "../ConfirmModal/ConfirmModal.jsx";
 import { useTasks } from "../../contexts/TaskContext.jsx";
 
 const PopNewCard = () => {
@@ -16,9 +17,22 @@ const PopNewCard = () => {
   });
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
+
+  const hasUnsavedData =
+    formData.title.trim().length > 0 || formData.description.trim().length > 0;
 
   const handleClose = (e) => {
     e.preventDefault();
+    if (hasUnsavedData && !isSubmitting) {
+      setIsCancelModalOpen(true);
+      return;
+    }
+    navigate("/");
+  };
+
+  const handleCloseConfirm = () => {
+    setIsCancelModalOpen(false);
     navigate("/");
   };
 
@@ -154,6 +168,19 @@ const PopNewCard = () => {
           </S.PopNewCardContent>
         </S.PopNewCardBlock>
       </S.PopNewCardWrapper>
+
+      <ConfirmModal
+        isOpen={isCancelModalOpen}
+        onConfirm={handleCloseConfirm}
+        onCancel={() => setIsCancelModalOpen(false)}
+        title="Отменить создание задачи?"
+        message="Введённые данные не сохранятся, форма будет очищена."
+        confirmText="Отменить создание"
+        cancelText="Продолжить заполнение"
+        variant="danger"
+        icon="⚠"
+        emphasize="cancel"
+      />
     </S.PopNewCardContainer>
   );
 };

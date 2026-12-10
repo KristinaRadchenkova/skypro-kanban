@@ -74,7 +74,11 @@ const Header = () => {
         onConfirm={handleConfirmExit}
         onCancel={handleCancelExit}
         title="Выход из системы"
-        message="Вы уверены, что хотите выйти?"
+        message="Вы уверены, что хотите выйти из аккаунта?"
+        confirmText="Выйти"
+        cancelText="Остаться"
+        variant="danger"
+        icon="🚪"
       />
     </HeaderContainer>
   );

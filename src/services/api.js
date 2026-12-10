@@ -14,6 +14,25 @@ const getAuthHeaders = () => {
 
 let navigateFunction = null;
 
+// Читает сообщение об ошибке из тела ответа (JSON или текст),
+// не падает, если тело пустое или не JSON.
+const readErrorMessage = async (response) => {
+  try {
+    const data = await response.json();
+    return data.message || data.error || null;
+  } catch {
+    // тело не JSON — пробуем прочитать как текст
+  }
+
+  try {
+    const text = await response.text();
+    return text || null;
+  } catch {
+    // тело недоступно — используем сообщение по умолчанию
+    return null;
+  }
+};
+
 export const setNavigate = (navigate) => {
   navigateFunction = navigate;
 };
@@ -21,14 +40,10 @@ export const setNavigate = (navigate) => {
 const handleResponse = async (response) => {
   if (!response.ok) {
     let errorMessage = `Ошибка HTTP! статус: ${response.status}`;
+    const serverMessage = await readErrorMessage(response);
 
-    try {
-      const error = await response.json();
-      errorMessage = error.message || error.error || errorMessage;
-    } catch (e) {
-      try {
-        errorMessage = await response.text();
-      } catch (textError) {}
+    if (serverMessage) {
+      errorMessage = serverMessage;
     }
 
     if (response.status === 401) {
@@ -216,10 +231,8 @@ export const authAPI = {
 
     if (!response.ok) {
       let errorMessage = "Неверный логин или пароль";
-      try {
-        const error = await response.json();
-        errorMessage = error.message || error.error || errorMessage;
-      } catch (e) {}
+      const serverMessage = await readErrorMessage(response);
+      if (serverMessage) errorMessage = serverMessage;
       throw new Error(errorMessage);
     }
 
@@ -250,10 +263,8 @@ export const authAPI = {
     if (!response.ok) {
       let errorMessage =
         "Ошибка при регистрации. Возможно, такой логин уже существует.";
-      try {
-        const error = await response.json();
-        errorMessage = error.message || error.error || errorMessage;
-      } catch (e) {}
+      const serverMessage = await readErrorMessage(response);
+      if (serverMessage) errorMessage = serverMessage;
       throw new Error(errorMessage);
     }
 
@@ -286,7 +297,8 @@ export const authAPI = {
     if (userData) {
       try {
         return JSON.parse(userData);
-      } catch (e) {
+      } catch {
+        // в localStorage лежит битый JSON — пользователь считается неавторизованным
         return null;
       }
     }

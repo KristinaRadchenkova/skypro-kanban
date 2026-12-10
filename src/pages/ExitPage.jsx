@@ -17,9 +17,9 @@ const ExitContainer = styled.div`
 const ExitContent = styled.div`
   text-align: center;
   padding: 40px;
-  background-color: ${(props) => props.theme.colors.white};
+  background-color: ${(props) => props.theme.colors.surface};
   border-radius: ${(props) => props.theme.borderRadius.large};
-  box-shadow: 0px 10px 39px 0px rgba(26, 56, 101, 0.21);
+  box-shadow: 0px 10px 39px 0px ${(props) => props.theme.colors.shadow};
 `;
 
 const ExitMessage = styled.p`

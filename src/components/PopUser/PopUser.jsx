@@ -4,11 +4,15 @@ import {
   PopUserMail,
   PopUserTheme,
   PopUserButton,
+  ThemeSwitch,
+  ThemeToggleLabel,
 } from "./PopUser.styled";
 import { useAuth } from "../../contexts/AuthContext";
+import { useThemeMode } from "../../contexts/ThemeContext";
 
 const PopUser = ({ isOpen, onExitClick }) => {
   const { user } = useAuth();
+  const { isDark, toggleTheme } = useThemeMode();
 
   const handleExitClick = (e) => {
     e.preventDefault();
@@ -23,8 +27,15 @@ const PopUser = ({ isOpen, onExitClick }) => {
       <PopUserName title={userName}>{userName}</PopUserName>
       <PopUserMail title={userLogin}>{userLogin}</PopUserMail>
       <PopUserTheme>
-        <p>Темная тема</p>
-        <input type="checkbox" className="checkbox" name="checkbox" />
+        <ThemeToggleLabel htmlFor="theme-switch">
+          {isDark ? "Тёмная тема" : "Светлая тема"}
+        </ThemeToggleLabel>
+        <ThemeSwitch
+          id="theme-switch"
+          checked={isDark}
+          onChange={toggleTheme}
+          aria-label="Переключить тему оформления"
+        />
       </PopUserTheme>
       <PopUserButton type="button" onClick={handleExitClick}>
         Выйти

@@ -1,11 +1,14 @@
-import { useParams } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import styled from "styled-components";
 import { Wrapper } from "../components/App.styled";
 import Header from "../components/Header/Header";
 import PopBrowse from "../components/PopBrowse/PopBrowse";
 import Main from "../components/Main/Main";
-import styled from "styled-components";
+import Loader from "../components/Loader/Loader";
 import { tasksAPI } from "../services/api";
+import { notifyError } from "../utils/toast";
+import { getTopicTheme } from "../utils/task";
 
 const CardPageContainer = styled.div`
   width: 100%;
@@ -14,27 +17,27 @@ const CardPageContainer = styled.div`
   position: relative;
 `;
 
-const LoadingContainer = styled.div`
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 400px;
-  color: ${(props) => props.theme.colors.gray};
-  font-size: 16px;
-`;
-
 const ErrorContainer = styled.div`
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  min-height: 400px;
   gap: 20px;
+  min-height: 320px;
+  padding: 40px 20px;
+  text-align: center;
 `;
 
 const ErrorText = styled.p`
-  color: #c33;
+  color: ${(props) => props.theme.colors.danger};
   font-size: 16px;
+`;
+
+const ButtonRow = styled.div`
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
 `;
 
 const RetryButton = styled.button`
@@ -43,10 +46,28 @@ const RetryButton = styled.button`
   color: ${(props) => props.theme.colors.white};
   border: none;
   border-radius: ${(props) => props.theme.borderRadius.small};
-  cursor: pointer;
+  font-size: 14px;
+  transition: background-color 200ms ease;
+
+  &:hover:not(:disabled) {
+    background-color: ${(props) => props.theme.colors.primaryHover};
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+`;
+
+const BackLink = styled(Link)`
+  padding: 10px 20px;
+  color: ${(props) => props.theme.colors.primary};
+  border: 1px solid ${(props) => props.theme.colors.primary};
+  border-radius: ${(props) => props.theme.borderRadius.small};
+  font-size: 14px;
 
   &:hover {
-    background-color: ${(props) => props.theme.colors.primaryHover};
+    background-color: ${(props) => props.theme.colors.primaryLight};
   }
 `;
 
@@ -54,88 +75,81 @@ const CardPage = () => {
   const { id } = useParams();
   const [card, setCard] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [isRetrying, setIsRetrying] = useState(false);
+  const [error, setError] = useState("");
 
-  const fetchCard = async () => {
-    setIsLoading(true);
-    setError(null);
+  const fetchCard = useCallback(
+    async (isRetry = false) => {
+      if (!id) return;
 
-    try {
-      const task = await tasksAPI.getById(id);
-      const formattedCard = {
-        ...task,
-        _id: task._id,
-        id: task._id,
-        theme:
-          task.topic === "Web Design"
-            ? "orange"
-            : task.topic === "Research"
-              ? "green"
-              : "purple",
-      };
-      setCard(formattedCard);
-    } catch (err) {
-      console.error("Error fetching card:", err);
-      setError(err.message || "Не удалось загрузить задачу");
-    } finally {
-      setIsLoading(false);
-    }
-  };
+      if (isRetry) {
+        setIsRetrying(true);
+      } else {
+        setIsLoading(true);
+      }
+
+      setError("");
+
+      try {
+        const task = await tasksAPI.getById(id);
+
+        if (!task) {
+          throw new Error("Задача не найдена");
+        }
+
+        setCard({
+          ...task,
+          id: task._id,
+          theme: getTopicTheme(task.topic),
+        });
+      } catch (err) {
+        const message = err.message || "Не удалось загрузить задачу";
+        setError(message);
+        notifyError(message);
+      } finally {
+        setIsLoading(false);
+        setIsRetrying(false);
+      }
+    },
+    [id],
+  );
 
   useEffect(() => {
-    if (id) {
-      fetchCard();
-    }
-  }, [id]);
+    fetchCard();
+  }, [fetchCard]);
 
   const handleCardUpdate = (updatedCardData) => {
     setCard((prevCard) => ({
       ...prevCard,
       ...updatedCardData,
-      theme:
-        updatedCardData.topic === "Web Design"
-          ? "orange"
-          : updatedCardData.topic === "Research"
-            ? "green"
-            : updatedCardData.topic === "Copywriting"
-              ? "purple"
-              : prevCard.theme,
+      theme: getTopicTheme(updatedCardData.topic || prevCard.topic),
     }));
   };
-
-  if (isLoading) {
-    return (
-      <Wrapper>
-        <Header />
-        <CardPageContainer>
-          <Main hideDataFetch={true} />
-          <LoadingContainer>Загрузка данных...</LoadingContainer>
-        </CardPageContainer>
-      </Wrapper>
-    );
-  }
-
-  if (error) {
-    return (
-      <Wrapper>
-        <Header />
-        <CardPageContainer>
-          <Main hideDataFetch={true} />
-          <ErrorContainer>
-            <ErrorText>{error}</ErrorText>
-            <RetryButton onClick={fetchCard}>Повторить попытку</RetryButton>
-          </ErrorContainer>
-        </CardPageContainer>
-      </Wrapper>
-    );
-  }
 
   return (
     <Wrapper>
       <Header />
       <CardPageContainer>
-        <Main hideDataFetch={true} />
-        {card && <PopBrowse card={card} onCardUpdate={handleCardUpdate} />}
+        <Main hideDataFetch />
+        {isLoading && <Loader text="Загружаем задачу..." size="large" />}
+        {!isLoading && error && (
+          <ErrorContainer>
+            <ErrorText>{error}</ErrorText>
+            <ButtonRow>
+              <RetryButton
+                type="button"
+                onClick={() => fetchCard(true)}
+                disabled={isRetrying}
+              >
+                {isRetrying ? "Повторяем..." : "Повторить попытку"}
+              </RetryButton>
+              <BackLink to="/">Вернуться на доску</BackLink>
+            </ButtonRow>
+          </ErrorContainer>
+        )}
+        {!isLoading && !error && card && (
+          <PopBrowse card={card} onCardUpdate={handleCardUpdate} />
+        )}
       </CardPageContainer>
     </Wrapper>
   );

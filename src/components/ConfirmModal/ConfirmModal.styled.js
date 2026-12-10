@@ -11,13 +11,15 @@ const modalPop = keyframes`
 `;
 
 const accentByVariant = (props) =>
-  props.$variant === "danger" ? "#DC4B4B" : props.theme.colors.primary;
+  props.$variant === "danger"
+    ? props.theme.colors.danger
+    : props.theme.colors.primary;
 
 const accentHoverByVariant = (props) =>
-  props.$variant === "danger" ? "#B93A3A" : props.theme.colors.primaryHover;
+  props.$variant === "danger"
+    ? props.theme.colors.dangerHover
+    : props.theme.colors.primaryHover;
 
-// Если безопасное действие должно быть визуально главным (emphasize="cancel"),
-// кнопка подтверждения становится контурной, а кнопка отмены — залитой.
 const confirmIsOutline = (props) => props.$emphasis === "cancel";
 
 export const ConfirmOverlay = styled.div`
@@ -26,7 +28,7 @@ export const ConfirmOverlay = styled.div`
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: ${(props) => props.theme.colors.overlay};
   display: flex;
   justify-content: center;
   align-items: center;
@@ -36,15 +38,15 @@ export const ConfirmOverlay = styled.div`
 `;
 
 export const ConfirmContainer = styled.div`
-  background-color: ${(props) => props.theme.colors.white};
+  background-color: ${(props) => props.theme.colors.surface};
   border-radius: ${(props) => props.theme.borderRadius.large};
   padding: 30px;
   max-width: 400px;
   width: 100%;
   text-align: center;
-  box-shadow: 0px 10px 39px 0px rgba(26, 56, 101, 0.21);
+  box-shadow: 0px 10px 39px 0px ${(props) => props.theme.colors.shadow};
   border-top: 4px solid
-    ${(props) => (props.$variant === "danger" ? "#DC4B4B" : "transparent")};
+    ${(props) => (props.$variant === "danger" ? props.theme.colors.danger : "transparent")};
   animation: ${modalPop} 180ms ease-out;
 `;
 
@@ -59,7 +61,9 @@ export const ConfirmIcon = styled.div`
   font-size: 24px;
   line-height: 1;
   background-color: ${(props) =>
-    props.$variant === "danger" ? "#FDECEC" : "#EDEEFD"};
+    props.$variant === "danger"
+      ? props.theme.colors.dangerLight
+      : props.theme.colors.primaryLight};
 `;
 
 export const ConfirmTitle = styled.h3`
@@ -90,7 +94,9 @@ export const ConfirmButton = styled.button`
   background-color: ${(props) =>
     confirmIsOutline(props) ? "transparent" : accentByVariant(props)};
   color: ${(props) =>
-    confirmIsOutline(props) ? accentByVariant(props) : props.theme.colors.white};
+    confirmIsOutline(props)
+      ? accentByVariant(props)
+      : props.theme.colors.white};
   border: 1px solid
     ${(props) => (confirmIsOutline(props) ? accentByVariant(props) : "transparent")};
   border-radius: ${(props) => props.theme.borderRadius.small};
@@ -105,7 +111,7 @@ export const ConfirmButton = styled.button`
   &:hover:not(:disabled) {
     ${(props) =>
       confirmIsOutline(props)
-        ? `background-color: ${accentByVariant(props)}; color: ${props.theme.colors.white};`
+        ? `background-color: ${accentByVariant(props)}; color: ${props.theme.colors.surface};`
         : `background-color: ${accentHoverByVariant(props)};`}
   }
 
@@ -121,7 +127,9 @@ export const CancelButton = styled.button`
   background-color: ${(props) =>
     confirmIsOutline(props) ? props.theme.colors.primary : "transparent"};
   color: ${(props) =>
-    confirmIsOutline(props) ? props.theme.colors.white : props.theme.colors.primary};
+    confirmIsOutline(props)
+      ? props.theme.colors.white
+      : props.theme.colors.primary};
   border: 1px solid ${(props) => props.theme.colors.primary};
   border-radius: ${(props) => props.theme.borderRadius.small};
   cursor: pointer;

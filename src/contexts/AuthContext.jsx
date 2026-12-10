@@ -1,5 +1,11 @@
-import { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { authAPI } from '../services/api';
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+} from "react";
+import { authAPI } from "../services/api";
 
 const AuthContext = createContext(null);
 
@@ -9,17 +15,16 @@ export const AuthProvider = ({ children }) => {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    const userData = localStorage.getItem('user');
+    const token = localStorage.getItem("token");
+    const userData = localStorage.getItem("user");
 
     if (token && userData) {
       try {
         setUser(JSON.parse(userData));
         setIsAuth(true);
-      } catch (e) {
-        console.error('Ошибка парсинга данных пользователя:', e);
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
+      } catch {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
       }
     }
     setIsLoading(false);
@@ -75,7 +80,7 @@ export const AuthProvider = ({ children }) => {
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
-    throw new Error('useAuth должен использоваться внутри AuthProvider');
+    throw new Error("useAuth должен использоваться внутри AuthProvider");
   }
   return context;
 };

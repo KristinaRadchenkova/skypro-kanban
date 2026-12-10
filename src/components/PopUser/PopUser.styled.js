@@ -8,8 +8,8 @@ export const PopUserSet = styled.div`
   width: 260px;
   border-radius: ${(props) => props.theme.borderRadius.large};
   border: 0.7px solid ${(props) => props.theme.colors.border};
-  background: ${(props) => props.theme.colors.white};
-  box-shadow: 0px 10px 39px 0px rgba(26, 56, 101, 0.21);
+  background: ${(props) => props.theme.colors.surface};
+  box-shadow: 0px 10px 39px 0px ${(props) => props.theme.colors.shadow};
   padding: 34px;
   text-align: center;
   z-index: 2;
@@ -43,38 +43,48 @@ export const PopUserTheme = styled.div`
   align-items: center;
   justify-content: space-between;
   margin-bottom: 30px;
+  gap: 10px;
+`;
 
-  p {
-    color: ${(props) => props.theme.colors.black};
-    font-size: 14px;
-    line-height: 21px;
-    letter-spacing: -0.14px;
+export const ThemeToggleLabel = styled.label`
+  color: ${(props) => props.theme.colors.black};
+  font-size: 14px;
+  line-height: 21px;
+  letter-spacing: -0.14px;
+  cursor: pointer;
+  user-select: none;
+`;
+
+export const ThemeSwitch = styled.input.attrs({ type: "checkbox" })`
+  position: relative;
+  flex-shrink: 0;
+  width: 28px;
+  height: 16px;
+  border-radius: 100px;
+  background: ${(props) => props.theme.colors.lightGray};
+  outline: none;
+  appearance: none;
+  cursor: pointer;
+  transition: background-color 250ms ease;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: ${(props) => props.theme.colors.white};
+    transition: left 250ms ease;
   }
 
-  input[type="checkbox"] {
-    position: relative;
-    width: 24px;
-    height: 13px;
-    border-radius: 100px;
-    background: #eaeef6;
-    outline: none;
-    appearance: none;
-
-    &::before {
-      content: "";
-      position: absolute;
-      top: 1px;
-      left: 1px;
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background-color: ${(props) => props.theme.colors.gray};
-      transition: 0.5s;
-    }
+  &:checked {
+    background: ${(props) => props.theme.colors.primary};
   }
 
-  input:checked[type="checkbox"]::before {
-    left: 12px;
+  &:checked::before {
+    left: 14px;
   }
 `;
 

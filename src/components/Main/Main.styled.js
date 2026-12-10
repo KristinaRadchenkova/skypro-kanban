@@ -1,4 +1,4 @@
-import styled from "styled-components";
+import styled, { css, keyframes } from "styled-components";
 
 export const MainContainer = styled.main`
   width: 100%;
@@ -26,37 +26,138 @@ export const MainContent = styled.div`
   }
 `;
 
-export const LoadingWrapper = styled.div`
+export const BoardToolbar = styled.div`
+  position: relative;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
   align-items: center;
-  min-height: 400px;
+  max-width: 480px;
+  margin-bottom: 8px;
 `;
 
-export const Spinner = styled.div`
-  width: 50px;
-  height: 50px;
-  border: 4px solid ${(props) => props.theme.colors.lightGray};
-  border-top: 4px solid ${(props) => props.theme.colors.primary};
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-  margin-bottom: 20px;
+export const SearchIcon = styled.span`
+  position: absolute;
+  left: 14px;
+  font-size: 14px;
+  pointer-events: none;
+  opacity: 0.75;
+`;
 
-  @keyframes spin {
-    0% {
-      transform: rotate(0deg);
-    }
-    100% {
-      transform: rotate(360deg);
-    }
+export const SearchInput = styled.input`
+  width: 100%;
+  padding: 12px 40px;
+  background: ${(props) => props.theme.colors.surface};
+  border: 0.7px solid ${(props) => props.theme.colors.border};
+  border-radius: ${(props) => props.theme.borderRadius.medium};
+  font-size: 14px;
+  color: ${(props) => props.theme.colors.black};
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+
+  &::placeholder {
+    color: ${(props) => props.theme.colors.gray};
+  }
+
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  &:focus {
+    border-color: ${(props) => props.theme.colors.primary};
+    box-shadow: 0 0 0 3px ${(props) => props.theme.colors.primaryLight};
   }
 `;
 
-export const LoadingText = styled.p`
+export const SearchClearButton = styled.button`
+  position: absolute;
+  right: 10px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: ${(props) => props.theme.borderRadius.circle};
+  background: transparent;
   color: ${(props) => props.theme.colors.gray};
-  font-size: 16px;
-  margin-top: 20px;
+  font-size: 12px;
+
+  &:hover {
+    background: ${(props) => props.theme.colors.inputBackground};
+    color: ${(props) => props.theme.colors.black};
+  }
+`;
+
+export const BoardHint = styled.p`
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: ${(props) => props.theme.colors.gray};
+`;
+
+const shimmer = keyframes`
+  0% {
+    background-position: -220px 0;
+  }
+  100% {
+    background-position: 220px 0;
+  }
+`;
+
+const shimmerBackground = (props) => css`
+  background-image: linear-gradient(
+    90deg,
+    ${props.theme.colors.inputBackground} 0%,
+    ${props.theme.colors.surface} 50%,
+    ${props.theme.colors.inputBackground} 100%
+  );
+  background-size: 220px 100%;
+  animation: ${shimmer} 1.4s ease-in-out infinite;
+`;
+
+export const SkeletonGrid = styled.div`
+  display: flex;
+  gap: 12px;
+  width: 100%;
+
+  @media screen and (max-width: ${(props) => props.theme.breakpoints.desktop}) {
+    display: block;
+  }
+`;
+
+export const SkeletonColumn = styled.div`
+  width: 20%;
+  padding: 0 10px;
+
+  @media screen and (max-width: ${(props) => props.theme.breakpoints.desktop}) {
+    width: 100%;
+    margin-bottom: 18px;
+  }
+`;
+
+export const SkeletonTitle = styled.div`
+  height: 12px;
+  width: 70%;
+  margin: 18px 0;
+  border-radius: ${(props) => props.theme.borderRadius.small};
+  ${(props) => shimmerBackground(props)};
+`;
+
+export const SkeletonCard = styled.div`
+  height: 130px;
+  margin-bottom: 12px;
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: ${(props) => props.theme.borderRadius.large};
+  background-color: ${(props) => props.theme.colors.surface};
+`;
+
+export const SkeletonLine = styled.div`
+  height: 10px;
+  width: ${(props) => props.$width || "60%"};
+  border-radius: ${(props) => props.theme.borderRadius.small};
+  ${(props) => shimmerBackground(props)};
 `;
 
 export const ErrorContainer = styled.div`
@@ -69,7 +170,7 @@ export const ErrorContainer = styled.div`
 `;
 
 export const ErrorText = styled.p`
-  color: #c33;
+  color: ${(props) => props.theme.colors.danger};
   font-size: 16px;
   text-align: center;
 `;
@@ -91,7 +192,7 @@ export const RetryButton = styled.button`
 export const EmptyState = styled.div`
   text-align: center;
   padding: 60px 20px;
-  background-color: ${(props) => props.theme.colors.white};
+  background-color: ${(props) => props.theme.colors.surface};
   border-radius: ${(props) => props.theme.borderRadius.large};
   width: 100%;
 `;
@@ -111,4 +212,20 @@ export const EmptyStateTitle = styled.p`
 export const EmptyStateText = styled.p`
   color: ${(props) => props.theme.colors.gray};
   font-size: 14px;
+  margin-bottom: 18px;
+`;
+
+export const EmptyStateButton = styled.button`
+  padding: 10px 24px;
+  background-color: ${(props) => props.theme.colors.primary};
+  color: ${(props) => props.theme.colors.white};
+  border: none;
+  border-radius: ${(props) => props.theme.borderRadius.small};
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 200ms ease;
+
+  &:hover {
+    background-color: ${(props) => props.theme.colors.primaryHover};
+  }
 `;

@@ -1,5 +1,5 @@
-import { createContext, useContext, useState, useCallback } from 'react';
-import { tasksAPI } from '../services/api';
+import { createContext, useContext, useState, useCallback } from "react";
+import { tasksAPI } from "../services/api";
 
 const TaskContext = createContext(null);
 
@@ -16,7 +16,7 @@ export const TaskProvider = ({ children }) => {
       setTasks(fetchedTasks);
       return fetchedTasks;
     } catch (err) {
-      setError(err.message || 'Не удалось загрузить задачи');
+      setError(err.message || "Не удалось загрузить задачи");
       throw err;
     } finally {
       setIsLoading(false);
@@ -65,7 +65,7 @@ export const TaskProvider = ({ children }) => {
 export const useTasks = () => {
   const context = useContext(TaskContext);
   if (!context) {
-    throw new Error('useTasks должен использоваться внутри TaskProvider');
+    throw new Error("useTasks должен использоваться внутри TaskProvider");
   }
   return context;
 };

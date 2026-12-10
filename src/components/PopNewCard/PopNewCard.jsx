@@ -3,7 +3,15 @@ import { useNavigate } from "react-router-dom";
 import * as S from "./PopNewCard.styled";
 import Calendar from "../Calendar/Calendar.jsx";
 import ConfirmModal from "../ConfirmModal/ConfirmModal.jsx";
+import { ButtonLoader } from "../Loader/Loader";
 import { useTasks } from "../../contexts/TaskContext.jsx";
+import { notifyError, notifySuccess } from "../../utils/toast";
+import { TOPIC_THEMES, TOPICS } from "../../utils/task";
+import {
+  normalize,
+  validateDescription,
+  validateTitle,
+} from "../../utils/validation";
 
 const PopNewCard = () => {
   const navigate = useNavigate();
@@ -11,23 +19,29 @@ const PopNewCard = () => {
   const [formData, setFormData] = useState({
     title: "",
     description: "",
-    theme: "Web Design",
+    theme: TOPICS[0],
     status: "Без статуса",
     date: new Date(),
   });
+  const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
 
   const hasUnsavedData =
-    formData.title.trim().length > 0 || formData.description.trim().length > 0;
+    normalize(formData.title).length > 0 ||
+    normalize(formData.description).length > 0;
 
-  const handleClose = (e) => {
-    e.preventDefault();
-    if (hasUnsavedData && !isSubmitting) {
+  const handleClose = (event) => {
+    event.preventDefault();
+
+    if (isSubmitting) return;
+
+    if (hasUnsavedData) {
       setIsCancelModalOpen(true);
       return;
     }
+
     navigate("/");
   };
 
@@ -36,9 +50,14 @@ const PopNewCard = () => {
     navigate("/");
   };
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
+  const handleInputChange = (event) => {
+    const { name, value } = event.target;
+
     setFormData((prev) => ({ ...prev, [name]: value }));
+
+    if (fieldErrors[name]) {
+      setFieldErrors((prev) => ({ ...prev, [name]: "" }));
+    }
   };
 
   const handleThemeSelect = (theme) => {
@@ -49,35 +68,43 @@ const PopNewCard = () => {
     setFormData((prev) => ({ ...prev, date }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const validate = () => {
+    const errors = {
+      title: validateTitle(formData.title),
+      description: validateDescription(formData.description),
+    };
+    const actualErrors = Object.fromEntries(
+      Object.entries(errors).filter(([, message]) => message),
+    );
+
+    setFieldErrors(actualErrors);
+
+    return Object.keys(actualErrors).length === 0;
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     setError("");
 
-    if (!formData.title.trim()) {
-      setError("Введите название задачи");
-      return;
-    }
-
-    if (formData.title.trim().length < 3) {
-      setError("Название задачи должно содержать минимум 3 символа");
-      return;
-    }
+    if (!validate()) return;
 
     setIsSubmitting(true);
 
     try {
-      const taskData = {
-        title: formData.title.trim(),
-        description: formData.description.trim() || " ",
+      await createTask({
+        title: normalize(formData.title),
+        description: normalize(formData.description),
         topic: formData.theme,
         status: formData.status,
         date: formData.date.toISOString(),
-      };
+      });
 
-      await createTask(taskData);
+      notifySuccess("Задача создана");
       navigate("/");
     } catch (err) {
-      setError(err.message || "Ошибка при создании задачи");
+      const message = err.message || "Ошибка при создании задачи";
+      setError(message);
+      notifyError(message);
     } finally {
       setIsSubmitting(false);
     }
@@ -89,12 +116,20 @@ const PopNewCard = () => {
         <S.PopNewCardBlock>
           <S.PopNewCardContent>
             <S.PopNewCardTitle>Создание задачи</S.PopNewCardTitle>
-            <S.PopNewCardClose href="#" onClick={handleClose}>
+            <S.PopNewCardClose
+              href="#"
+              onClick={handleClose}
+              aria-label="Закрыть окно создания задачи"
+            >
               ✕
             </S.PopNewCardClose>
-            {error && <S.ErrorMessage>{error}</S.ErrorMessage>}
+            {error && <S.ErrorMessage role="alert">{error}</S.ErrorMessage>}
             <S.PopNewCardWrap>
-              <S.PopNewCardForm id="formNewCard" onSubmit={handleSubmit}>
+              <S.PopNewCardForm
+                id="formNewCard"
+                onSubmit={handleSubmit}
+                noValidate
+              >
                 <S.FormNewBlock>
                   <S.FormNewLabel htmlFor="formTitle">
                     Название задачи
@@ -106,9 +141,14 @@ const PopNewCard = () => {
                     placeholder="Введите название задачи..."
                     value={formData.title}
                     onChange={handleInputChange}
-                    autoFocus
                     disabled={isSubmitting}
+                    $hasError={Boolean(fieldErrors.title)}
+                    aria-invalid={Boolean(fieldErrors.title)}
+                    autoFocus
                   />
+                  {fieldErrors.title && (
+                    <S.FieldError>{fieldErrors.title}</S.FieldError>
+                  )}
                 </S.FormNewBlock>
                 <S.FormNewBlock>
                   <S.FormNewLabel htmlFor="textArea">
@@ -121,7 +161,12 @@ const PopNewCard = () => {
                     value={formData.description}
                     onChange={handleInputChange}
                     disabled={isSubmitting}
+                    $hasError={Boolean(fieldErrors.description)}
+                    aria-invalid={Boolean(fieldErrors.description)}
                   />
+                  {fieldErrors.description && (
+                    <S.FieldError>{fieldErrors.description}</S.FieldError>
+                  )}
                 </S.FormNewBlock>
               </S.PopNewCardForm>
               <Calendar
@@ -133,36 +178,40 @@ const PopNewCard = () => {
             <S.CategoriesBlock>
               <S.CategoriesTitle>Категория</S.CategoriesTitle>
               <S.CategoriesThemes>
-                <S.CategoryTheme
-                  $color="orange"
-                  $isActive={formData.theme === "Web Design"}
-                  onClick={() => handleThemeSelect("Web Design")}
-                >
-                  <p>Web Design</p>
-                </S.CategoryTheme>
-                <S.CategoryTheme
-                  $color="green"
-                  $isActive={formData.theme === "Research"}
-                  onClick={() => handleThemeSelect("Research")}
-                >
-                  <p>Research</p>
-                </S.CategoryTheme>
-                <S.CategoryTheme
-                  $color="purple"
-                  $isActive={formData.theme === "Copywriting"}
-                  onClick={() => handleThemeSelect("Copywriting")}
-                >
-                  <p>Copywriting</p>
-                </S.CategoryTheme>
+                {TOPICS.map((topic) => (
+                  <S.CategoryTheme
+                    key={topic}
+                    $color={TOPIC_THEMES[topic]}
+                    $isActive={formData.theme === topic}
+                    onClick={() => handleThemeSelect(topic)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        handleThemeSelect(topic);
+                      }
+                    }}
+                  >
+                    <p>{topic}</p>
+                  </S.CategoryTheme>
+                ))}
               </S.CategoriesThemes>
             </S.CategoriesBlock>
             <S.Footer>
               <S.PrimaryButton
                 type="submit"
-                onClick={handleSubmit}
+                form="formNewCard"
                 disabled={isSubmitting}
               >
-                {isSubmitting ? "Создание..." : "Создать задачу"}
+                {isSubmitting ? (
+                  <>
+                    Создание
+                    <ButtonLoader withText />
+                  </>
+                ) : (
+                  "Создать задачу"
+                )}
               </S.PrimaryButton>
             </S.Footer>
           </S.PopNewCardContent>

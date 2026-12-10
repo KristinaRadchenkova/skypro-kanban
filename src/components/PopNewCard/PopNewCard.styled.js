@@ -38,15 +38,15 @@ export const PopNewCardWrapper = styled.div`
 export const PopNewCardBlock = styled.div`
   display: block;
   margin: 0 auto;
-  background-color: ${(props) => props.theme.colors.white};
+  background-color: ${(props) => props.theme.colors.surface};
   max-width: 630px;
   width: 100%;
   padding: 40px 30px 38px;
   border-radius: 10px;
-  border: 0.7px solid #d4dbe5;
+  border: 0.7px solid ${(props) => props.theme.colors.lightGray};
   position: relative;
   pointer-events: auto;
-  box-shadow: 0px 10px 39px 0px rgba(26, 56, 101, 0.21);
+  box-shadow: 0px 10px 39px 0px ${(props) => props.theme.colors.shadow};
 
   @media screen and (max-width: 660px) {
     border-radius: 0;
@@ -63,7 +63,7 @@ export const PopNewCardContent = styled.div`
 `;
 
 export const PopNewCardTitle = styled.h3`
-  color: #000;
+  color: ${(props) => props.theme.colors.black};
   font-size: 20px;
   font-weight: 600;
   line-height: 24px;
@@ -74,13 +74,13 @@ export const PopNewCardClose = styled.a`
   position: absolute;
   top: 20px;
   right: 30px;
-  color: #94a6be;
+  color: ${(props) => props.theme.colors.gray};
   font-size: 20px;
   text-decoration: none;
   cursor: pointer;
 
   &:hover {
-    color: #000;
+    color: ${(props) => props.theme.colors.black};
   }
 `;
 
@@ -112,7 +112,7 @@ export const FormNewBlock = styled.div`
 `;
 
 export const FormNewLabel = styled.label`
-  color: #000;
+  color: ${(props) => props.theme.colors.black};
   font-size: 14px;
   font-weight: 600;
   line-height: 1;
@@ -124,8 +124,10 @@ export const FormNewInput = styled.input`
   width: 100%;
   outline: none;
   padding: 14px;
-  background: #eaeef6;
-  border: 0.7px solid rgba(148, 166, 190, 0.4);
+  background: ${(props) => props.theme.colors.inputBackground};
+  border: 0.7px solid
+    ${(props) =>
+      props.$hasError ? props.theme.colors.danger : props.theme.colors.border};
   border-radius: 8px;
   font-size: 14px;
   line-height: 1;
@@ -134,7 +136,7 @@ export const FormNewInput = styled.input`
   &::placeholder {
     font-weight: 400;
     font-size: 14px;
-    color: #94a6be;
+    color: ${(props) => props.theme.colors.gray};
     letter-spacing: -0.14px;
   }
 
@@ -149,8 +151,10 @@ export const FormNewTextarea = styled.textarea`
   width: 100%;
   outline: none;
   padding: 14px;
-  background: #eaeef6;
-  border: 0.7px solid rgba(148, 166, 190, 0.4);
+  background: ${(props) => props.theme.colors.inputBackground};
+  border: 0.7px solid
+    ${(props) =>
+      props.$hasError ? props.theme.colors.danger : props.theme.colors.border};
   border-radius: 8px;
   font-size: 14px;
   line-height: 1;
@@ -163,7 +167,7 @@ export const FormNewTextarea = styled.textarea`
     font-weight: 400;
     font-size: 14px;
     line-height: 1px;
-    color: #94a6be;
+    color: ${(props) => props.theme.colors.gray};
     letter-spacing: -0.14px;
   }
 
@@ -179,7 +183,7 @@ export const CategoriesBlock = styled.div`
 
 export const CategoriesTitle = styled.p`
   margin-bottom: 14px;
-  color: #000;
+  color: ${(props) => props.theme.colors.black};
   font-size: 14px;
   font-weight: 600;
   line-height: 1;
@@ -199,32 +203,33 @@ export const CategoryTheme = styled.div`
   background-color: ${(props) => {
     switch (props.$color) {
       case "orange":
-        return "#ffe4c2";
+        return props.theme.colors.orangeLight;
       case "green":
-        return "#b4fdd1";
+        return props.theme.colors.greenLight;
       case "purple":
-        return "#e9d4ff";
+        return props.theme.colors.purpleLight;
       default:
-        return "#ffe4c2";
+        return props.theme.colors.orangeLight;
     }
   }};
   color: ${(props) => {
     switch (props.$color) {
       case "orange":
-        return "#ff6d00";
+        return props.theme.colors.orange;
       case "green":
-        return "#06b16e";
+        return props.theme.colors.green;
       case "purple":
-        return "#9a48f1";
+        return props.theme.colors.purple;
       default:
-        return "#ff6d00";
+        return props.theme.colors.orange;
     }
   }};
   font-size: 14px;
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
-  border: ${(props) => (props.$isActive ? "2px solid #565eef" : "none")};
+  border: ${(props) =>
+    props.$isActive ? `2px solid ${props.theme.colors.primary}` : "none"};
   cursor: pointer;
 
   &:hover {
@@ -248,19 +253,19 @@ export const OutlineButton = styled.button`
   padding: 0 14px;
   border-radius: 4px;
   background-color: transparent;
-  border: 0.7px solid #565eef;
+  border: 0.7px solid ${(props) => props.theme.colors.primary};
   font-size: 14px;
   font-weight: 500;
   line-height: 1;
-  color: #565eef;
+  color: ${(props) => props.theme.colors.primary};
   cursor: pointer;
   transition: all 0.2s;
   white-space: nowrap;
 
   &:hover {
-    background-color: #33399b;
-    border-color: #33399b;
-    color: #ffffff;
+    background-color: ${(props) => props.theme.colors.primaryHover};
+    border-color: ${(props) => props.theme.colors.primaryHover};
+    color: ${(props) => props.theme.colors.white};
   }
 
   &:disabled {
@@ -278,18 +283,18 @@ export const PrimaryButton = styled.button`
   height: 30px;
   padding: 0 14px;
   border-radius: 4px;
-  background-color: #565eef;
+  background-color: ${(props) => props.theme.colors.primary};
   border: none;
   font-size: 14px;
   font-weight: 500;
   line-height: 1;
-  color: #ffffff;
+  color: ${(props) => props.theme.colors.white};
   cursor: pointer;
   transition: background-color 0.2s;
   white-space: nowrap;
 
   &:hover {
-    background-color: #33399b;
+    background-color: ${(props) => props.theme.colors.primaryHover};
   }
 
   &:disabled {
@@ -304,15 +309,17 @@ export const PrimaryButton = styled.button`
 `;
 
 export const ErrorMessage = styled.div`
-  background-color: #fee;
-  color: #c33;
+  background-color: ${(props) => props.theme.colors.dangerLight};
+  color: ${(props) => props.theme.colors.danger};
   padding: 10px;
-  border-radius: 4px;
+  border-radius: ${(props) => props.theme.borderRadius.small};
   margin-bottom: 20px;
   font-size: 14px;
   text-align: center;
 `;
 
-export const FormNewCreateButton = styled(PrimaryButton)`
-  margin-top: 20px;
+export const FieldError = styled.span`
+  margin-top: 6px;
+  font-size: 12px;
+  color: ${(props) => props.theme.colors.danger};
 `;

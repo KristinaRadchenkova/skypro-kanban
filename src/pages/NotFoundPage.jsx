@@ -13,10 +13,10 @@ const NotFoundContainer = styled.div`
 
 const NotFoundContent = styled.div`
   text-align: center;
-  background-color: ${(props) => props.theme.colors.white};
+  background-color: ${(props) => props.theme.colors.surface};
   padding: 60px 80px;
   border-radius: ${(props) => props.theme.borderRadius.large};
-  box-shadow: 0px 10px 39px 0px rgba(26, 56, 101, 0.21);
+  box-shadow: 0px 10px 39px 0px ${(props) => props.theme.colors.shadow};
 `;
 
 const Title = styled.h1`

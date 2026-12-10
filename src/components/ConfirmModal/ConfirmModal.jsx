@@ -1,18 +1,6 @@
 import { useEffect, useRef } from "react";
 import * as S from "./ConfirmModal.styled";
 
-/**
- * Универсальное модальное окно подтверждения.
- *
- * Props:
- * - isOpen: boolean — показывать ли окно
- * - title, message — заголовок и текст
- * - confirmText, cancelText — подписи кнопок
- * - variant: "primary" | "danger" — стиль кнопки подтверждения
- * - isLoading — блокирует кнопки и закрытие, пока идёт запрос
- * - icon — эмодзи-иконка в кружке
- * - onConfirm, onCancel — обработчики
- */
 const ConfirmModal = ({
   isOpen,
   onConfirm,

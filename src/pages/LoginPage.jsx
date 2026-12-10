@@ -1,201 +1,127 @@
-import { useState, useEffect } from "react";
-import { useNavigate, Link } from "react-router-dom";
-import styled from "styled-components";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import AuthCard, { AuthInput } from "../components/AuthForm/AuthForm";
+import {
+  AuthFormTag,
+  AuthSwitchLink,
+  SubmitButton,
+} from "../components/AuthForm/AuthForm.styled";
+import { ButtonLoader } from "../components/Loader/Loader";
 import { useAuth } from "../contexts/AuthContext";
-
-const LoginContainer = styled.div`
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
-  background-color: ${(props) => props.theme.colors.mainBackground};
-`;
-
-const LoginBlock = styled.div`
-  width: 100%;
-  max-width: 400px;
-  padding: 40px 30px;
-  background-color: ${(props) => props.theme.colors.white};
-  border-radius: ${(props) => props.theme.borderRadius.large};
-  box-shadow: 0px 10px 39px 0px rgba(26, 56, 101, 0.21);
-`;
-
-const LoginTitle = styled.h2`
-  font-size: 24px;
-  font-weight: 600;
-  margin-bottom: 30px;
-  text-align: center;
-  color: ${(props) => props.theme.colors.black};
-`;
-
-const LoginForm = styled.form`
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-`;
-
-const Input = styled.input`
-  width: 100%;
-  padding: 14px;
-  background: #eaeef6;
-  border: 0.7px solid rgba(148, 166, 190, 0.4);
-  border-radius: 8px;
-  font-size: 14px;
-  outline: none;
-
-  &::placeholder {
-    color: #94a6be;
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-`;
-
-const LoginButton = styled.button`
-  height: 40px;
-  background-color: ${(props) => props.theme.colors.primary};
-  color: ${(props) => props.theme.colors.white};
-  border: none;
-  border-radius: ${(props) => props.theme.borderRadius.small};
-  font-size: 16px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.2s;
-
-  &:hover {
-    background-color: ${(props) => props.theme.colors.primaryHover};
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-`;
-
-const FormGroup = styled.div`
-  text-align: center;
-
-  p {
-    color: ${(props) => props.theme.colors.gray};
-    font-size: 14px;
-  }
-`;
-
-const RegisterLink = styled(Link)`
-  color: ${(props) => props.theme.colors.primary};
-  text-decoration: none;
-
-  &:hover {
-    text-decoration: underline;
-  }
-`;
-
-const ErrorMessage = styled.div`
-  background-color: #fee;
-  color: #c33;
-  padding: 10px;
-  border-radius: 4px;
-  margin-bottom: 20px;
-  font-size: 14px;
-  text-align: center;
-`;
-
-const SuccessMessage = styled.div`
-  background-color: #e6f7e6;
-  color: #2d7a2d;
-  padding: 10px;
-  border-radius: 4px;
-  margin-bottom: 20px;
-  font-size: 14px;
-  text-align: center;
-`;
+import { notifyError, notifySuccess } from "../utils/toast";
+import {
+  normalize,
+  validateLogin,
+  validatePassword,
+} from "../utils/validation";
 
 const LoginPage = () => {
-  const [login, setLogin] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const [form, setForm] = useState({ login: "", password: "" });
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [formError, setFormError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+
   const navigate = useNavigate();
   const { isAuth, login: authLogin } = useAuth();
 
   useEffect(() => {
     if (isAuth) {
-      navigate("/");
+      navigate("/", { replace: true });
     }
   }, [isAuth, navigate]);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
-    setSuccess("");
+  const validate = () => {
+    const errors = {
+      login: validateLogin(form.login),
+      password: validatePassword(form.password),
+    };
+    const actualErrors = Object.fromEntries(
+      Object.entries(errors).filter(([, message]) => message),
+    );
+
+    setFieldErrors(actualErrors);
+
+    return Object.keys(actualErrors).length === 0;
+  };
+
+  const handleChange = (field) => (event) => {
+    const { value } = event.target;
+
+    setForm((prevForm) => ({ ...prevForm, [field]: value }));
+
+    if (fieldErrors[field]) {
+      setFieldErrors((prevErrors) => ({ ...prevErrors, [field]: "" }));
+    }
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setFormError("");
+
+    if (!validate()) return;
+
     setIsLoading(true);
 
-    if (!login.trim()) {
-      setError("Введите логин");
-      setIsLoading(false);
-      return;
-    }
-
-    if (!password.trim()) {
-      setError("Введите пароль");
-      setIsLoading(false);
-      return;
-    }
-
     try {
-      await authLogin(login, password);
-      setSuccess("Вход выполнен успешно! Перенаправление...");
-      setTimeout(() => {
-        navigate("/");
-      }, 1000);
+      await authLogin(normalize(form.login), form.password);
+      notifySuccess("Вы вошли в систему");
+      navigate("/", { replace: true });
     } catch (err) {
-      console.error("Login error:", err);
-      setError(err.message || "Ошибка при входе. Проверьте логин и пароль.");
+      const message =
+        err.message || "Ошибка при входе. Проверьте логин и пароль.";
+      setFormError(message);
+      notifyError(message);
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <LoginContainer>
-      <LoginBlock>
-        <LoginTitle>Вход в систему</LoginTitle>
-        {error && <ErrorMessage>{error}</ErrorMessage>}
-        {success && <SuccessMessage>{success}</SuccessMessage>}
-        <LoginForm onSubmit={handleSubmit}>
-          <Input
-            type="text"
-            placeholder="Логин"
-            value={login}
-            onChange={(e) => setLogin(e.target.value)}
-            required
-            disabled={isLoading}
-            autoComplete="username"
-          />
-          <Input
-            type="password"
-            placeholder="Пароль"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            disabled={isLoading}
-            autoComplete="current-password"
-          />
-          <LoginButton type="submit" disabled={isLoading}>
-            {isLoading ? "Вход..." : "Войти"}
-          </LoginButton>
-          <FormGroup>
-            <p>
-              Нет аккаунта?{" "}
-              <RegisterLink to="/register">Зарегистрироваться</RegisterLink>
-            </p>
-          </FormGroup>
-        </LoginForm>
-      </LoginBlock>
-    </LoginContainer>
+    <AuthCard
+      title="Вход в систему"
+      error={formError}
+      footer={
+        <p>
+          Нет аккаунта?{" "}
+          <AuthSwitchLink to="/register">Зарегистрироваться</AuthSwitchLink>
+        </p>
+      }
+    >
+      <AuthFormTag onSubmit={handleSubmit} noValidate>
+        <AuthInput
+          id="login"
+          label="Логин"
+          type="text"
+          placeholder="Введите логин"
+          value={form.login}
+          onChange={handleChange("login")}
+          error={fieldErrors.login}
+          disabled={isLoading}
+          autoComplete="username"
+        />
+        <AuthInput
+          id="password"
+          label="Пароль"
+          type="password"
+          placeholder="Введите пароль"
+          value={form.password}
+          onChange={handleChange("password")}
+          error={fieldErrors.password}
+          disabled={isLoading}
+          autoComplete="current-password"
+        />
+        <SubmitButton type="submit" disabled={isLoading}>
+          {isLoading ? (
+            <>
+              Вход
+              <ButtonLoader withText />
+            </>
+          ) : (
+            "Войти"
+          )}
+        </SubmitButton>
+      </AuthFormTag>
+    </AuthCard>
   );
 };
 

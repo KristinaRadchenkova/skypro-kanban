@@ -1,11 +1,17 @@
 import Card from "../Card/Card";
-import { ColumnContainer, ColumnTitle, CardsContainer } from "./Column.styled";
+import {
+  ColumnContainer,
+  ColumnTitle,
+  ColumnCount,
+  CardsContainer,
+} from "./Column.styled";
 
-const Column = ({ title, cards = [] }) => {
+const Column = ({ title, cards = [], count = cards.length }) => {
   return (
     <ColumnContainer>
       <ColumnTitle>
         <p>{title}</p>
+        <ColumnCount $isEmpty={count === 0}>{count}</ColumnCount>
       </ColumnTitle>
       <CardsContainer>
         {cards.map((card) => (

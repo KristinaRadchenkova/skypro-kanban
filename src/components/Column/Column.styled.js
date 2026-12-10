@@ -13,6 +13,9 @@ export const ColumnContainer = styled.div`
 `;
 
 export const ColumnTitle = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   padding: 0 10px;
   margin: 15px 0;
 
@@ -23,6 +26,21 @@ export const ColumnTitle = styled.div`
     line-height: 1;
     text-transform: uppercase;
   }
+`;
+
+export const ColumnCount = styled.span`
+  min-width: 22px;
+  padding: 2px 7px;
+  border-radius: 100px;
+  background-color: ${(props) =>
+    props.$isEmpty
+      ? props.theme.colors.inputBackground
+      : props.theme.colors.primaryLight};
+  color: ${(props) =>
+    props.$isEmpty ? props.theme.colors.gray : props.theme.colors.primary};
+  font-size: 11px;
+  font-weight: ${(props) => props.theme.typography.fontWeight.semiBold};
+  text-align: center;
 `;
 
 export const CardsContainer = styled.div`

@@ -5,31 +5,44 @@ let tasksCache = null;
 let tasksCacheTime = null;
 const CACHE_DURATION = 5 * 60 * 1000;
 
-const getAuthHeaders = () => {
+const getAuthHeaders = (withBody = false) => {
   const token = localStorage.getItem("token");
-  return {
+  const headers = {
     Authorization: `Bearer ${token}`,
   };
+
+  if (withBody) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  return headers;
 };
 
 let navigateFunction = null;
 
-// Читает сообщение об ошибке из тела ответа (JSON или текст),
-// не падает, если тело пустое или не JSON.
 const readErrorMessage = async (response) => {
   try {
     const data = await response.json();
+
     return data.message || data.error || null;
   } catch {
-    // тело не JSON — пробуем прочитать как текст
-  }
+    try {
+      const text = await response.text();
 
+      return text || null;
+    } catch {
+      return null;
+    }
+  }
+};
+
+const request = async (url, options = {}) => {
   try {
-    const text = await response.text();
-    return text || null;
+    return await fetch(url, options);
   } catch {
-    // тело недоступно — используем сообщение по умолчанию
-    return null;
+    throw new Error(
+      "Сервер недоступен. Проверьте подключение к интернету и попробуйте ещё раз.",
+    );
   }
 };
 
@@ -60,7 +73,11 @@ const handleResponse = async (response) => {
 
     throw new Error(errorMessage);
   }
-  return response.json();
+  try {
+    return await response.json();
+  } catch {
+    return {};
+  }
 };
 
 export const clearTasksCache = () => {
@@ -97,7 +114,7 @@ export const tasksAPI = {
       }
     }
 
-    const response = await fetch(KANBAN_API_URL, {
+    const response = await request(KANBAN_API_URL, {
       method: "GET",
       headers: getAuthHeaders(),
     });
@@ -125,7 +142,7 @@ export const tasksAPI = {
       }
     }
 
-    const response = await fetch(`${KANBAN_API_URL}/${id}`, {
+    const response = await request(`${KANBAN_API_URL}/${id}`, {
       method: "GET",
       headers: getAuthHeaders(),
     });
@@ -149,9 +166,9 @@ export const tasksAPI = {
         : new Date().toISOString(),
     };
 
-    const response = await fetch(KANBAN_API_URL, {
+    const response = await request(KANBAN_API_URL, {
       method: "POST",
-      headers: getAuthHeaders(),
+      headers: getAuthHeaders(true),
       body: JSON.stringify(taskToSend),
     });
     const data = await handleResponse(response);
@@ -166,9 +183,9 @@ export const tasksAPI = {
       throw new Error("Нет токена авторизации");
     }
 
-    const response = await fetch(`${KANBAN_API_URL}/${id}`, {
+    const response = await request(`${KANBAN_API_URL}/${id}`, {
       method: "PUT",
-      headers: getAuthHeaders(),
+      headers: getAuthHeaders(true),
       body: JSON.stringify({
         title: taskData.title,
         topic: taskData.theme || taskData.topic,
@@ -191,7 +208,7 @@ export const tasksAPI = {
       throw new Error("Нет токена авторизации");
     }
 
-    const response = await fetch(`${KANBAN_API_URL}/${id}`, {
+    const response = await request(`${KANBAN_API_URL}/${id}`, {
       method: "DELETE",
       headers: getAuthHeaders(),
     });
@@ -224,8 +241,9 @@ export const tasksAPI = {
 
 export const authAPI = {
   login: async (login, password) => {
-    const response = await fetch(`${AUTH_API_URL}/login`, {
+    const response = await request(`${AUTH_API_URL}/login`, {
       method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ login, password }),
     });
 
@@ -255,8 +273,9 @@ export const authAPI = {
   },
 
   register: async (login, name, password) => {
-    const response = await fetch(`${AUTH_API_URL}`, {
+    const response = await request(`${AUTH_API_URL}`, {
       method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ login, name, password }),
     });
 
@@ -298,7 +317,6 @@ export const authAPI = {
       try {
         return JSON.parse(userData);
       } catch {
-        // в localStorage лежит битый JSON — пользователь считается неавторизованным
         return null;
       }
     }

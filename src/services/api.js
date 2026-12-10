@@ -3,6 +3,7 @@ const AUTH_API_URL = "https://wedev-api.sky.pro/api/user";
 
 let tasksCache = null;
 let tasksCacheTime = null;
+let tasksRequest = null;
 const CACHE_DURATION = 5 * 60 * 1000;
 
 const getAuthHeaders = (withBody = false) => {
@@ -112,16 +113,32 @@ export const tasksAPI = {
       if (cachedTasks) {
         return cachedTasks;
       }
+
+      if (tasksRequest) {
+        return tasksRequest;
+      }
     }
 
-    const response = await request(KANBAN_API_URL, {
-      method: "GET",
-      headers: getAuthHeaders(),
+    const pendingRequest = (async () => {
+      const response = await request(KANBAN_API_URL, {
+        method: "GET",
+        headers: getAuthHeaders(),
+      });
+      const data = await handleResponse(response);
+      const tasks = data.tasks || [];
+      setTasksCache(tasks);
+      return tasks;
+    })();
+
+    if (forceRefresh) {
+      return pendingRequest;
+    }
+
+    tasksRequest = pendingRequest.finally(() => {
+      tasksRequest = null;
     });
-    const data = await handleResponse(response);
-    const tasks = data.tasks || [];
-    setTasksCache(tasks);
-    return tasks;
+
+    return tasksRequest;
   },
 
   getTasksFromCache: () => {

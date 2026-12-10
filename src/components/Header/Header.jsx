@@ -11,7 +11,7 @@ import {
   HeaderUser,
 } from "./Header.styled";
 import { Container } from "../App.styled";
-import { useAuth } from "../../contexts/AuthContext";
+import { useAuth } from "../../contexts/useAuth";
 
 const Header = () => {
   const [isUserPopupOpen, setIsUserPopupOpen] = useState(false);

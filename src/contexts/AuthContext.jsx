@@ -1,88 +1,66 @@
-import {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  useCallback,
-} from "react";
+import { useCallback, useState } from "react";
 import { authAPI } from "../services/api";
+import { AuthContext } from "./useAuth";
 
-const AuthContext = createContext(null);
+const loadStoredSession = () => {
+  const token = localStorage.getItem("token");
+  const rawUser = localStorage.getItem("user");
+
+  if (!token || !rawUser) {
+    return { user: null, isAuth: false };
+  }
+
+  try {
+    return { user: JSON.parse(rawUser), isAuth: true };
+  } catch {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+
+    return { user: null, isAuth: false };
+  }
+};
+
+const toStoredUser = (user) => ({
+  id: user.id,
+  name: user.name,
+  login: user.login,
+});
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [isAuth, setIsAuth] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-    const userData = localStorage.getItem("user");
-
-    if (token && userData) {
-      try {
-        setUser(JSON.parse(userData));
-        setIsAuth(true);
-      } catch {
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
-      }
-    }
-    setIsLoading(false);
-  }, []);
+  const [session, setSession] = useState(loadStoredSession);
 
   const login = useCallback(async (loginValue, password) => {
     const data = await authAPI.login(loginValue, password);
+
     if (data.user) {
-      const userData = {
-        id: data.user.id,
-        name: data.user.name,
-        login: data.user.login,
-      };
-      setUser(userData);
-      setIsAuth(true);
+      setSession({ user: toStoredUser(data.user), isAuth: true });
     }
+
     return data;
   }, []);
 
   const register = useCallback(async (loginValue, name, password) => {
     const data = await authAPI.register(loginValue, name, password);
+
     if (data.user) {
-      const userData = {
-        id: data.user.id,
-        name: data.user.name,
-        login: data.user.login,
-      };
-      setUser(userData);
-      setIsAuth(true);
+      setSession({ user: toStoredUser(data.user), isAuth: true });
     }
+
     return data;
   }, []);
 
   const logout = useCallback(() => {
     authAPI.logout();
-    setUser(null);
-    setIsAuth(false);
+    setSession({ user: null, isAuth: false });
   }, []);
 
   const value = {
-    user,
-    isAuth,
-    isLoading,
+    user: session.user,
+    isAuth: session.isAuth,
     login,
     register,
     logout,
-    setIsAuth,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
-
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error("useAuth должен использоваться внутри AuthProvider");
-  }
-  return context;
-};
-
-export default AuthContext;

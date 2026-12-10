@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import styled from "styled-components";
 import { Wrapper } from "../components/App.styled";
@@ -74,49 +74,73 @@ const BackLink = styled(Link)`
 const CardPage = () => {
   const { id } = useParams();
   const [card, setCard] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(Boolean(id));
   const [isRetrying, setIsRetrying] = useState(false);
   const [error, setError] = useState("");
 
-  const fetchCard = useCallback(
-    async (isRetry = false) => {
-      if (!id) return;
+  useEffect(() => {
+    if (!id) return undefined;
 
-      if (isRetry) {
-        setIsRetrying(true);
-      } else {
-        setIsLoading(true);
-      }
+    let isCancelled = false;
 
+    const applyTask = (task) => {
+      setCard({ ...task, id: task._id, theme: getTopicTheme(task.topic) });
       setError("");
+    };
 
-      try {
-        const task = await tasksAPI.getById(id);
+    tasksAPI
+      .getById(id)
+      .then((task) => {
+        if (isCancelled) return;
 
         if (!task) {
           throw new Error("Задача не найдена");
         }
 
-        setCard({
-          ...task,
-          id: task._id,
-          theme: getTopicTheme(task.topic),
-        });
-      } catch (err) {
+        applyTask(task);
+      })
+      .catch((err) => {
+        if (isCancelled) return;
+
         const message = err.message || "Не удалось загрузить задачу";
+
         setError(message);
         notifyError(message);
-      } finally {
+      })
+      .finally(() => {
+        if (isCancelled) return;
+
         setIsLoading(false);
         setIsRetrying(false);
-      }
-    },
-    [id],
-  );
+      });
 
-  useEffect(() => {
-    fetchCard();
-  }, [fetchCard]);
+    return () => {
+      isCancelled = true;
+    };
+  }, [id]);
+
+  const handleRetry = async () => {
+    setIsRetrying(true);
+
+    try {
+      const task = await tasksAPI.getById(id);
+
+      if (!task) {
+        throw new Error("Задача не найдена");
+      }
+
+      setCard({ ...task, id: task._id, theme: getTopicTheme(task.topic) });
+      setError("");
+    } catch (err) {
+      const message = err.message || "Не удалось загрузить задачу";
+
+      setError(message);
+      notifyError(message);
+    } finally {
+      setIsLoading(false);
+      setIsRetrying(false);
+    }
+  };
 
   const handleCardUpdate = (updatedCardData) => {
     setCard((prevCard) => ({
@@ -126,19 +150,21 @@ const CardPage = () => {
     }));
   };
 
+  const isPending = isLoading || isRetrying;
+
   return (
     <Wrapper>
       <Header />
       <CardPageContainer>
         <Main hideDataFetch />
-        {isLoading && <Loader text="Загружаем задачу..." size="large" />}
-        {!isLoading && error && (
+        {isPending && <Loader text="Загружаем задачу..." size="large" />}
+        {!isPending && error && (
           <ErrorContainer>
             <ErrorText>{error}</ErrorText>
             <ButtonRow>
               <RetryButton
                 type="button"
-                onClick={() => fetchCard(true)}
+                onClick={handleRetry}
                 disabled={isRetrying}
               >
                 {isRetrying ? "Повторяем..." : "Повторить попытку"}
@@ -147,8 +173,12 @@ const CardPage = () => {
             </ButtonRow>
           </ErrorContainer>
         )}
-        {!isLoading && !error && card && (
-          <PopBrowse card={card} onCardUpdate={handleCardUpdate} />
+        {!isPending && !error && card && (
+          <PopBrowse
+            key={card._id}
+            card={card}
+            onCardUpdate={handleCardUpdate}
+          />
         )}
       </CardPageContainer>
     </Wrapper>

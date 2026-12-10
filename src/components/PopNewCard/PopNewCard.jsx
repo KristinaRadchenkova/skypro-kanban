@@ -4,7 +4,7 @@ import * as S from "./PopNewCard.styled";
 import Calendar from "../Calendar/Calendar.jsx";
 import ConfirmModal from "../ConfirmModal/ConfirmModal.jsx";
 import { ButtonLoader } from "../Loader/Loader";
-import { useTasks } from "../../contexts/TaskContext.jsx";
+import { useTasks } from "../../contexts/useTasks";
 import { notifyError, notifySuccess } from "../../utils/toast";
 import { TOPIC_THEMES, TOPICS } from "../../utils/task";
 import {

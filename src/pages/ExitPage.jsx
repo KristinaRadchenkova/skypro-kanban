@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Wrapper } from "../components/App.styled";
 import Header from "../components/Header/Header";
 import styled from "styled-components";
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../contexts/useAuth";
 
 const ExitContainer = styled.div`
   width: 100%;

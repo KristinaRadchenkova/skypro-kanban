@@ -3,22 +3,15 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { GlobalStyles } from "./GlobalStyles";
 import AppRoutes from "./components/AppRoutes";
-import Loader from "./components/Loader/Loader";
-import { useAuth } from "./contexts/AuthContext";
-import { useThemeMode } from "./contexts/ThemeContext";
+import { useThemeMode } from "./contexts/useThemeMode";
 
 function App() {
-  const { isLoading } = useAuth();
   const { theme, mode } = useThemeMode();
 
   return (
     <ThemeProvider theme={theme}>
       <GlobalStyles />
-      {isLoading ? (
-        <Loader size="large" text="Загрузка приложения..." />
-      ) : (
-        <AppRoutes />
-      )}
+      <AppRoutes />
       <ToastContainer
         position="top-right"
         theme={mode}

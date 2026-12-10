@@ -7,7 +7,7 @@ import {
   SubmitButton,
 } from "../components/AuthForm/AuthForm.styled";
 import { ButtonLoader } from "../components/Loader/Loader";
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../contexts/useAuth";
 import { notifyError, notifySuccess } from "../utils/toast";
 import {
   normalize,

@@ -28,8 +28,6 @@ export default defineConfig([
         { varsIgnorePattern: "^[A-Z_]", argsIgnorePattern: "^_" },
       ],
       "no-console": ["warn", { allow: ["warn", "error"] }],
-      // Правила React Compiler из react-hooks v7 держим предупреждениями:
-      // они полезны как подсказки, но не должны ломать `npm run lint`
       "react-hooks/set-state-in-effect": "warn",
       "react-refresh/only-export-components": "warn",
     },

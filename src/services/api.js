@@ -3,10 +3,12 @@ const AUTH_API_URL = "https://wedev-api.sky.pro/api/user";
 
 let tasksCache = null;
 let tasksCacheTime = null;
+let tasksRequest = null;
 const CACHE_DURATION = 5 * 60 * 1000;
 
 const getAuthHeaders = () => {
   const token = localStorage.getItem("token");
+
   return {
     Authorization: `Bearer ${token}`,
   };
@@ -14,12 +16,45 @@ const getAuthHeaders = () => {
 
 let navigateFunction = null;
 
+const readErrorMessage = async (response) => {
+  try {
+    const data = await response.json();
+
+    return data.message || data.error || null;
+  } catch {
+    try {
+      const text = await response.text();
+
+      return text || null;
+    } catch {
+      return null;
+    }
+  }
+};
+
+const request = async (url, options = {}) => {
+  try {
+    return await fetch(url, options);
+  } catch {
+    throw new Error(
+      "Сервер недоступен. Проверьте подключение к интернету и попробуйте ещё раз.",
+    );
+  }
+};
+
 export const setNavigate = (navigate) => {
   navigateFunction = navigate;
 };
 
 const handleResponse = async (response) => {
   if (!response.ok) {
+    let errorMessage = `Ошибка HTTP! статус: ${response.status}`;
+    const serverMessage = await readErrorMessage(response);
+
+    if (serverMessage) {
+      errorMessage = serverMessage;
+    }
+
     if (response.status === 401) {
       localStorage.removeItem("token");
       localStorage.removeItem("user");
@@ -32,12 +67,13 @@ const handleResponse = async (response) => {
       throw new Error("Сессия истекла. Пожалуйста, войдите снова.");
     }
 
-    const error = await response.json().catch(() => ({}));
-    throw new Error(
-      error.message || error.error || `Ошибка HTTP! статус: ${response.status}`,
-    );
+    throw new Error(errorMessage);
   }
-  return response.json();
+  try {
+    return await response.json();
+  } catch {
+    return {};
+  }
 };
 
 export const clearTasksCache = () => {
@@ -72,16 +108,32 @@ export const tasksAPI = {
       if (cachedTasks) {
         return cachedTasks;
       }
+
+      if (tasksRequest) {
+        return tasksRequest;
+      }
     }
 
-    const response = await fetch(KANBAN_API_URL, {
-      method: "GET",
-      headers: getAuthHeaders(),
+    const pendingRequest = (async () => {
+      const response = await request(KANBAN_API_URL, {
+        method: "GET",
+        headers: getAuthHeaders(),
+      });
+      const data = await handleResponse(response);
+      const tasks = data.tasks || [];
+      setTasksCache(tasks);
+      return tasks;
+    })();
+
+    if (forceRefresh) {
+      return pendingRequest;
+    }
+
+    tasksRequest = pendingRequest.finally(() => {
+      tasksRequest = null;
     });
-    const data = await handleResponse(response);
-    const tasks = data.tasks || [];
-    setTasksCache(tasks);
-    return tasks;
+
+    return tasksRequest;
   },
 
   getTasksFromCache: () => {
@@ -102,7 +154,7 @@ export const tasksAPI = {
       }
     }
 
-    const response = await fetch(`${KANBAN_API_URL}/${id}`, {
+    const response = await request(`${KANBAN_API_URL}/${id}`, {
       method: "GET",
       headers: getAuthHeaders(),
     });
@@ -126,7 +178,7 @@ export const tasksAPI = {
         : new Date().toISOString(),
     };
 
-    const response = await fetch(KANBAN_API_URL, {
+    const response = await request(KANBAN_API_URL, {
       method: "POST",
       headers: getAuthHeaders(),
       body: JSON.stringify(taskToSend),
@@ -143,7 +195,7 @@ export const tasksAPI = {
       throw new Error("Нет токена авторизации");
     }
 
-    const response = await fetch(`${KANBAN_API_URL}/${id}`, {
+    const response = await request(`${KANBAN_API_URL}/${id}`, {
       method: "PUT",
       headers: getAuthHeaders(),
       body: JSON.stringify({
@@ -168,7 +220,7 @@ export const tasksAPI = {
       throw new Error("Нет токена авторизации");
     }
 
-    const response = await fetch(`${KANBAN_API_URL}/${id}`, {
+    const response = await request(`${KANBAN_API_URL}/${id}`, {
       method: "DELETE",
       headers: getAuthHeaders(),
     });
@@ -201,16 +253,16 @@ export const tasksAPI = {
 
 export const authAPI = {
   login: async (login, password) => {
-    const response = await fetch(`${AUTH_API_URL}/login`, {
+    const response = await request(`${AUTH_API_URL}/login`, {
       method: "POST",
       body: JSON.stringify({ login, password }),
     });
 
     if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
-      throw new Error(
-        error.message || error.error || "Неверный логин или пароль",
-      );
+      let errorMessage = "Неверный логин или пароль";
+      const serverMessage = await readErrorMessage(response);
+      if (serverMessage) errorMessage = serverMessage;
+      throw new Error(errorMessage);
     }
 
     const data = await response.json();
@@ -232,18 +284,17 @@ export const authAPI = {
   },
 
   register: async (login, name, password) => {
-    const response = await fetch(`${AUTH_API_URL}`, {
+    const response = await request(`${AUTH_API_URL}`, {
       method: "POST",
       body: JSON.stringify({ login, name, password }),
     });
 
     if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
-      throw new Error(
-        error.message ||
-          error.error ||
-          "Ошибка при регистрации. Возможно, такой логин уже существует.",
-      );
+      let errorMessage =
+        "Ошибка при регистрации. Возможно, такой логин уже существует.";
+      const serverMessage = await readErrorMessage(response);
+      if (serverMessage) errorMessage = serverMessage;
+      throw new Error(errorMessage);
     }
 
     const data = await response.json();
@@ -275,7 +326,7 @@ export const authAPI = {
     if (userData) {
       try {
         return JSON.parse(userData);
-      } catch (e) {
+      } catch {
         return null;
       }
     }

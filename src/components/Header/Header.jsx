@@ -11,7 +11,7 @@ import {
   HeaderUser,
 } from "./Header.styled";
 import { Container } from "../App.styled";
-import { useAuth } from "../../contexts/AuthContext";
+import { useAuth } from "../../contexts/useAuth";
 
 const Header = () => {
   const [isUserPopupOpen, setIsUserPopupOpen] = useState(false);
@@ -63,7 +63,7 @@ const Header = () => {
               Создать новую задачу
             </HeaderBtnMainNew>
             <HeaderUser href="#" onClick={handleUserNameClick}>
-              {userName}
+              <span title={userName}>{userName}</span>
             </HeaderUser>
             <PopUser isOpen={isUserPopupOpen} onExitClick={handleExitClick} />
           </HeaderNav>
@@ -74,7 +74,11 @@ const Header = () => {
         onConfirm={handleConfirmExit}
         onCancel={handleCancelExit}
         title="Выход из системы"
-        message="Вы уверены, что хотите выйти?"
+        message="Вы уверены, что хотите выйти из аккаунта?"
+        confirmText="Выйти"
+        cancelText="Остаться"
+        variant="danger"
+        icon="🚪"
       />
     </HeaderContainer>
   );

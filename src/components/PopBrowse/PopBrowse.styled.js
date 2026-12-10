@@ -38,15 +38,15 @@ export const PopBrowseWrapper = styled.div`
 export const PopBrowseBlock = styled.div`
   display: block;
   margin: 0 auto;
-  background-color: ${(props) => props.theme.colors.white};
+  background-color: ${(props) => props.theme.colors.surface};
   max-width: 630px;
   width: 100%;
   padding: 40px 30px 38px;
   border-radius: 10px;
-  border: 0.7px solid #d4dbe5;
+  border: 0.7px solid ${(props) => props.theme.colors.lightGray};
   position: relative;
   pointer-events: auto;
-  box-shadow: 0px 10px 39px 0px rgba(26, 56, 101, 0.21);
+  box-shadow: 0px 10px 39px 0px ${(props) => props.theme.colors.shadow};
 
   @media screen and (max-width: 660px) {
     border-radius: 0;
@@ -70,7 +70,7 @@ export const PopBrowseTopBlock = styled.div`
 `;
 
 export const PopBrowseTitle = styled.h3`
-  color: #000;
+  color: ${(props) => props.theme.colors.black};
   font-size: 20px;
   font-weight: 600;
   line-height: 24px;
@@ -87,23 +87,23 @@ export const CategoryBadge = styled.div`
     switch (props.$color) {
       case "orange":
         return css`
-          background-color: #ffe4c2;
-          color: #ff6d00;
+          background-color: ${(props) => props.theme.colors.orangeLight};
+          color: ${(props) => props.theme.colors.orange};
         `;
       case "green":
         return css`
-          background-color: #b4fdd1;
-          color: #06b16e;
+          background-color: ${(props) => props.theme.colors.greenLight};
+          color: ${(props) => props.theme.colors.green};
         `;
       case "purple":
         return css`
-          background-color: #e9d4ff;
-          color: #9a48f1;
+          background-color: ${(props) => props.theme.colors.purpleLight};
+          color: ${(props) => props.theme.colors.purple};
         `;
       default:
         return css`
-          background-color: #ffe4c2;
-          color: #ff6d00;
+          background-color: ${(props) => props.theme.colors.orangeLight};
+          color: ${(props) => props.theme.colors.orange};
         `;
     }
   }}
@@ -120,7 +120,7 @@ export const StatusSection = styled.div`
 
 export const SectionLabel = styled.p`
   margin-bottom: 14px;
-  color: #000;
+  color: ${(props) => props.theme.colors.black};
   font-size: 14px;
   font-weight: 600;
   line-height: 1;
@@ -137,8 +137,9 @@ export const StatusList = styled.div`
 export const StatusItem = styled.div`
   border-radius: 24px;
   padding: 11px 14px 10px;
-  background-color: ${(props) => (props.$isActive ? "#94a6be" : "#eaeef6")};
-  color: ${(props) => (props.$isActive ? "#ffffff" : "#94a6be")};
+  background-color: ${(props) => (props.$isActive ? props.theme.colors.gray : props.theme.colors.inputBackground)};
+  color: ${(props) =>
+    props.$isActive ? props.theme.colors.white : props.theme.colors.gray};
   font-size: 14px;
   font-weight: 600;
   line-height: 1;
@@ -151,11 +152,11 @@ export const StatusItem = styled.div`
     background-color: ${(props) =>
       props.$isClickable
         ? props.$isActive
-          ? "#94a6be"
-          : "#dbe2ed"
+          ? props.theme.colors.gray
+          : props.theme.colors.lightGray
         : props.$isActive
-          ? "#94a6be"
-          : "#eaeef6"};
+          ? props.theme.colors.gray
+          : props.theme.colors.inputBackground};
   }
 `;
 
@@ -183,15 +184,17 @@ export const DescriptionSection = styled.div`
 export const DescriptionText = styled.p`
   width: 100%;
   padding: 14px;
-  background: #eaeef6;
-  border: 0.7px solid rgba(148, 166, 190, 0.4);
-  border-radius: 8px;
+  background: ${(props) => props.theme.colors.inputBackground};
+  border: 0.7px solid
+    ${(props) =>
+      props.$hasError ? props.theme.colors.danger : props.theme.colors.border};
+  border-radius: ${(props) => props.theme.borderRadius.medium};
   font-size: 14px;
   line-height: 1.4;
   letter-spacing: -0.14px;
   margin-top: 14px;
   min-height: 200px;
-  color: #000;
+  color: ${(props) => props.theme.colors.black};
 `;
 
 export const CalendarSection = styled.div`
@@ -229,23 +232,27 @@ export const ButtonGroupLeft = styled.div`
 `;
 
 export const OutlineButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   height: 30px;
   padding: 0 14px;
   border-radius: 4px;
   background-color: transparent;
-  border: 0.7px solid #565eef;
+  border: 0.7px solid ${(props) => props.theme.colors.primary};
   font-size: 14px;
   font-weight: 500;
   line-height: 1;
-  color: #565eef;
+  color: ${(props) => props.theme.colors.primary};
   cursor: pointer;
   transition: all 0.2s;
   white-space: nowrap;
 
   &:hover {
-    background-color: #33399b;
-    border-color: #33399b;
-    color: #ffffff;
+    background-color: ${(props) => props.theme.colors.primaryHover};
+    border-color: ${(props) => props.theme.colors.primaryHover};
+    color: ${(props) => props.theme.colors.white};
   }
 
   &:disabled {
@@ -261,21 +268,25 @@ export const OutlineButton = styled.button`
 `;
 
 export const PrimaryButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   height: 30px;
   padding: 0 14px;
   border-radius: 4px;
-  background-color: #565eef;
+  background-color: ${(props) => props.theme.colors.primary};
   border: none;
   font-size: 14px;
   font-weight: 500;
   line-height: 1;
-  color: #ffffff;
+  color: ${(props) => props.theme.colors.white};
   cursor: pointer;
   transition: background-color 0.2s;
   white-space: nowrap;
 
   &:hover {
-    background-color: #33399b;
+    background-color: ${(props) => props.theme.colors.primaryHover};
   }
 
   &:disabled {
@@ -289,132 +300,41 @@ export const PrimaryButton = styled.button`
   }
 `;
 
-export const EditButton = styled(OutlineButton)``;
-export const DeleteButton = styled(OutlineButton)``;
-export const SaveButton = styled(OutlineButton)``;
-export const CloseButton = styled(PrimaryButton)``;
-export const CancelButton = styled(OutlineButton)``;
-
-export const ThemeTop = styled(CategoryBadge)``;
-export const StatusBlock = styled(StatusSection)``;
-export const StatusTitle = styled(SectionLabel)``;
-export const StatusThemes = styled(StatusList)``;
-export const StatusTheme = styled(StatusItem)``;
-export const PopBrowseWrap = styled(ContentSection)``;
-export const PopBrowseForm = styled(DescriptionSection)``;
-
-export const FormBrowseBlock = styled.div`
-  display: flex;
-  flex-direction: column;
-`;
-
-export const FormBrowseLabel = styled(SectionLabel)``;
-
 export const FormBrowseTextarea = styled.textarea`
-  max-width: 370px;
   width: 100%;
-  outline: none;
   padding: 14px;
-  background: #eaeef6;
-  border: 0.7px solid rgba(148, 166, 190, 0.4);
-  border-radius: 8px;
+  background: ${(props) => props.theme.colors.inputBackground};
+  border: 0.7px solid
+    ${(props) =>
+      props.$hasError ? props.theme.colors.danger : props.theme.colors.border};
+  border-radius: ${(props) => props.theme.borderRadius.medium};
   font-size: 14px;
   line-height: 1.4;
   letter-spacing: -0.14px;
   margin-top: 14px;
-  height: 200px;
-  resize: none;
+  min-height: 200px;
+  color: ${(props) => props.theme.colors.black};
+  resize: vertical;
+  font-family: inherit;
 
-  &::placeholder {
-    font-weight: 400;
-    font-size: 14px;
-    color: #94a6be;
-    letter-spacing: -0.14px;
-  }
-
-  &:read-only {
-    cursor: default;
-  }
-
-  @media screen and (max-width: ${(props) => props.theme.breakpoints.mobile}) {
-    max-width: 100%;
-    height: 150px;
+  &:focus {
+    outline: none;
+    border-color: ${(props) => props.theme.colors.primary};
   }
 `;
 
-export const DateBlock = styled(CalendarSection)``;
-export const CalendarTitle = styled(SectionLabel)``;
-
-export const PeriodText = styled.p`
-  color: #94a6be;
+export const ErrorMessage = styled.div`
+  background-color: ${(props) => props.theme.colors.dangerLight};
+  color: ${(props) => props.theme.colors.danger};
+  padding: 10px;
+  border-radius: ${(props) => props.theme.borderRadius.small};
+  margin-bottom: 20px;
   font-size: 14px;
-  line-height: 1;
-  margin-top: 14px;
+  text-align: center;
 `;
 
-export const ThemeDownBlock = styled.div`
-  margin: 20px 0;
-`;
-
-export const ThemeDown = styled(CategoryBadge)`
-  margin-top: 14px;
-`;
-
-export const ButtonBrowse = styled(PrimaryButton)``;
-
-export const ButtonEdit = styled.button`
-  height: 30px;
-  padding: 0 14px;
-  border-radius: 4px;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1;
-  cursor: pointer;
-  transition: all 0.2s;
-
-  ${(props) =>
-    props.$primary
-      ? css`
-          background-color: #565eef;
-          border: none;
-          color: #ffffff;
-
-          &:hover {
-            background-color: #33399b;
-          }
-        `
-      : css`
-          background-color: transparent;
-          border: 0.7px solid #94a6be;
-          color: #94a6be;
-
-          &:hover {
-            background-color: #dbe2ed;
-          }
-        `}
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-
-  @media screen and (max-width: ${(props) => props.theme.breakpoints.mobile}) {
-    width: 100%;
-    height: 40px;
-  }
-`;
-
-export const ButtonGroup = styled.div`
-  display: flex;
-  gap: 8px;
-
-  @media screen and (max-width: ${(props) => props.theme.breakpoints.mobile}) {
-    width: 100%;
-    flex-direction: column;
-  }
-`;
-
-export const HiddenBlock = styled.div`
-  display: ${(props) => (props.$isHidden ? "none" : "block")};
-  margin-top: 20px;
+export const FieldError = styled.span`
+  margin-top: 6px;
+  font-size: 12px;
+  color: ${(props) => props.theme.colors.danger};
 `;

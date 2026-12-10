@@ -1,32 +1,26 @@
 import { ThemeProvider } from "styled-components";
-import { theme } from "./theme/theme";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import { GlobalStyles } from "./GlobalStyles";
 import AppRoutes from "./components/AppRoutes";
-import { useAuth } from "./contexts/AuthContext";
+import { useThemeMode } from "./contexts/useThemeMode";
 
 function App() {
-  const { isLoading } = useAuth();
-
-  if (isLoading) {
-    return (
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          height: "100vh",
-          fontFamily: "Arial, sans-serif",
-        }}
-      >
-        Загрузка приложения...
-      </div>
-    );
-  }
+  const { theme, mode } = useThemeMode();
 
   return (
     <ThemeProvider theme={theme}>
       <GlobalStyles />
       <AppRoutes />
+      <ToastContainer
+        position="top-right"
+        theme={mode}
+        autoClose={3500}
+        newestOnTop
+        closeOnClick
+        pauseOnHover
+        draggable
+      />
     </ThemeProvider>
   );
 }

@@ -10,7 +10,7 @@ export const CardItem = styled.div`
 export const CardContainer = styled.div`
   width: 220px;
   height: 130px;
-  background-color: ${(props) => props.theme.colors.white};
+  background-color: ${(props) => props.theme.colors.surface};
   border-radius: ${(props) => props.theme.borderRadius.large};
   display: flex;
   flex-direction: column;
@@ -106,6 +106,7 @@ export const CardDate = styled.div`
 
   svg {
     width: 13px;
+    color: ${(props) => props.theme.colors.gray};
   }
 
   p {

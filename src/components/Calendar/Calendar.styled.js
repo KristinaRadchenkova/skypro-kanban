@@ -13,7 +13,7 @@ export const CalendarContainer = styled.div`
 export const CalendarTitle = styled.p`
   margin-bottom: 14px;
   padding: 0 7px;
-  color: #000;
+  color: ${(props) => props.theme.colors.black};
   font-size: 14px;
   font-weight: 600;
   line-height: 1;
@@ -31,7 +31,7 @@ export const CalendarNav = styled.div`
 `;
 
 export const CalendarMonth = styled.div`
-  color: #94a6be;
+  color: ${(props) => props.theme.colors.gray};
   font-size: 14px;
   line-height: 25px;
   font-weight: 600;
@@ -52,11 +52,11 @@ export const NavAction = styled.div`
   justify-content: center;
 
   svg {
-    fill: #94a6be;
+    fill: ${(props) => props.theme.colors.gray};
   }
 
   &:hover svg {
-    fill: #565eef;
+    fill: ${(props) => props.theme.colors.primary};
   }
 `;
 
@@ -74,7 +74,7 @@ export const DaysNames = styled.div`
 `;
 
 export const DayName = styled.div`
-  color: #94a6be;
+  color: ${(props) => props.theme.colors.gray};
   font-size: 10px;
   font-weight: 500;
   line-height: normal;
@@ -109,7 +109,7 @@ export const Cell = styled.div`
   flex-wrap: nowrap;
   align-items: center;
   justify-content: center;
-  color: #94a6be;
+  color: ${(props) => props.theme.colors.gray};
   font-size: 10px;
   line-height: 1;
   letter-spacing: -0.2px;
@@ -131,8 +131,8 @@ export const Cell = styled.div`
   ${(props) =>
     props.$isActive &&
     css`
-      background-color: #94a6be;
-      color: #ffffff;
+      background-color: ${(props) => props.theme.colors.gray};
+      color: ${(props) => props.theme.colors.white};
     `}
 
   &:hover {
@@ -140,8 +140,8 @@ export const Cell = styled.div`
       props.$isClickable &&
       !props.$isOtherMonth &&
       css`
-        color: #94a6be;
-        background-color: #eaeef6;
+        color: ${(props) => props.theme.colors.gray};
+        background-color: ${(props) => props.theme.colors.inputBackground};
       `}
   }
 
@@ -162,7 +162,7 @@ export const CalendarPeriod = styled.div`
 `;
 
 export const PeriodText = styled.p`
-  color: #000;
+  color: ${(props) => props.theme.colors.black};
   font-size: 10px;
   line-height: 1;
 
@@ -172,6 +172,6 @@ export const PeriodText = styled.p`
 `;
 
 export const PeriodDate = styled.span`
-  color: #000;
+  color: ${(props) => props.theme.colors.black};
   font-weight: 600;
 `;

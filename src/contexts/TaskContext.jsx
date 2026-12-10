@@ -1,7 +1,6 @@
-import { createContext, useContext, useState, useCallback } from 'react';
-import { tasksAPI } from '../services/api';
-
-const TaskContext = createContext(null);
+import { useCallback, useMemo, useState } from "react";
+import { tasksAPI } from "../services/api";
+import { TaskContext } from "./useTasks";
 
 export const TaskProvider = ({ children }) => {
   const [tasks, setTasks] = useState([]);
@@ -11,12 +10,16 @@ export const TaskProvider = ({ children }) => {
   const fetchTasks = useCallback(async (forceRefresh = false) => {
     setIsLoading(true);
     setError(null);
+
     try {
       const fetchedTasks = await tasksAPI.getAll(forceRefresh);
+
       setTasks(fetchedTasks);
+
       return fetchedTasks;
     } catch (err) {
-      setError(err.message || 'Не удалось загрузить задачи');
+      setError(err.message || "Не удалось загрузить задачи");
+
       throw err;
     } finally {
       setIsLoading(false);
@@ -25,49 +28,41 @@ export const TaskProvider = ({ children }) => {
 
   const createTask = useCallback(async (taskData) => {
     const updatedTasks = await tasksAPI.create(taskData);
+
     setTasks(updatedTasks);
+
     return updatedTasks;
   }, []);
 
   const updateTask = useCallback(async (id, taskData) => {
     const updatedTasks = await tasksAPI.update(id, taskData);
+
     setTasks(updatedTasks);
+
     return updatedTasks;
   }, []);
 
   const deleteTask = useCallback(async (id) => {
     const updatedTasks = await tasksAPI.delete(id);
+
     setTasks(updatedTasks);
+
     return updatedTasks;
   }, []);
 
-  const updateTaskStatus = useCallback(async (id, status) => {
-    const updatedTasks = await tasksAPI.updateStatus(id, status);
-    setTasks(updatedTasks);
-    return updatedTasks;
-  }, []);
-
-  const value = {
-    tasks,
-    isLoading,
-    error,
-    fetchTasks,
-    createTask,
-    updateTask,
-    deleteTask,
-    updateTaskStatus,
-    setTasks,
-  };
+  const value = useMemo(
+    () => ({
+      tasks,
+      isLoading,
+      error,
+      fetchTasks,
+      createTask,
+      updateTask,
+      deleteTask,
+      setTasks,
+    }),
+    [tasks, isLoading, error, fetchTasks, createTask, updateTask, deleteTask],
+  );
 
   return <TaskContext.Provider value={value}>{children}</TaskContext.Provider>;
 };
-
-export const useTasks = () => {
-  const context = useContext(TaskContext);
-  if (!context) {
-    throw new Error('useTasks должен использоваться внутри TaskProvider');
-  }
-  return context;
-};
-
-export default TaskContext;

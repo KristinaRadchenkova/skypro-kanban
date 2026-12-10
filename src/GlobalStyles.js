@@ -12,6 +12,23 @@ export const GlobalStyles = createGlobalStyle`
     box-sizing: border-box;
   }
 
+  html {
+    color-scheme: ${(props) => (props.theme.mode === "dark" ? "dark" : "light")};
+  }
+
+  html,
+  body {
+    width: 100%;
+    min-height: 100%;
+    font-family: ${(props) => props.theme.typography.fontFamily};
+    color: ${(props) => props.theme.colors.black};
+    background-color: ${(props) => props.theme.colors.mainBackground};
+    -webkit-font-smoothing: antialiased;
+    transition:
+      background-color 250ms ease,
+      color 250ms ease;
+  }
+
   a,
   a:visited {
     text-decoration: none;
@@ -21,18 +38,38 @@ export const GlobalStyles = createGlobalStyle`
   button {
     cursor: pointer;
     outline: none;
+    font-family: inherit;
+  }
+
+  input,
+  textarea,
+  select {
+    font-family: inherit;
+    color: inherit;
   }
 
   ul li {
     list-style: none;
   }
 
-  html,
-  body {
-    width: 100%;
-    height: 100%;
-    font-family: 'Roboto', Arial, Helvetica, sans-serif;
-    color: ${(props) => props.theme.colors.black};
+  :focus-visible {
+    outline: 2px solid ${(props) => props.theme.colors.primary};
+    outline-offset: 2px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: ${(props) => props.theme.colors.lightGray} transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: ${(props) => props.theme.colors.lightGray};
+    border-radius: 8px;
   }
 
   @keyframes card-animation {

@@ -9,11 +9,9 @@ import NewCardPage from "../pages/NewCardPage";
 import ExitPage from "../pages/ExitPage";
 import NotFoundPage from "../pages/NotFoundPage";
 import { setNavigate } from "../services/api";
-import { useAuth } from "../contexts/AuthContext";
 
 const AppRoutes = () => {
   const navigate = useNavigate();
-  const { isAuth, setIsAuth } = useAuth();
 
   useEffect(() => {
     setNavigate(navigate);

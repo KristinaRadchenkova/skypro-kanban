@@ -6,17 +6,12 @@ let tasksCacheTime = null;
 let tasksRequest = null;
 const CACHE_DURATION = 5 * 60 * 1000;
 
-const getAuthHeaders = (withBody = false) => {
+const getAuthHeaders = () => {
   const token = localStorage.getItem("token");
-  const headers = {
+
+  return {
     Authorization: `Bearer ${token}`,
   };
-
-  if (withBody) {
-    headers["Content-Type"] = "application/json";
-  }
-
-  return headers;
 };
 
 let navigateFunction = null;
@@ -185,7 +180,7 @@ export const tasksAPI = {
 
     const response = await request(KANBAN_API_URL, {
       method: "POST",
-      headers: getAuthHeaders(true),
+      headers: getAuthHeaders(),
       body: JSON.stringify(taskToSend),
     });
     const data = await handleResponse(response);
@@ -202,7 +197,7 @@ export const tasksAPI = {
 
     const response = await request(`${KANBAN_API_URL}/${id}`, {
       method: "PUT",
-      headers: getAuthHeaders(true),
+      headers: getAuthHeaders(),
       body: JSON.stringify({
         title: taskData.title,
         topic: taskData.theme || taskData.topic,
@@ -260,7 +255,6 @@ export const authAPI = {
   login: async (login, password) => {
     const response = await request(`${AUTH_API_URL}/login`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ login, password }),
     });
 
@@ -292,7 +286,6 @@ export const authAPI = {
   register: async (login, name, password) => {
     const response = await request(`${AUTH_API_URL}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ login, name, password }),
     });
 

@@ -7,8 +7,8 @@ import {
   ThemeSwitch,
   ThemeToggleLabel,
 } from "./PopUser.styled";
-import { useAuth } from "../../contexts/AuthContext";
-import { useThemeMode } from "../../contexts/ThemeContext";
+import { useAuth } from "../../contexts/useAuth";
+import { useThemeMode } from "../../contexts/useThemeMode";
 
 const PopUser = ({ isOpen, onExitClick }) => {
   const { user } = useAuth();

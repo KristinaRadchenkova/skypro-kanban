@@ -1,78 +1,44 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import * as S from "./Calendar.styled";
+import { formatDate } from "../../utils/task";
+
+const toValidDate = (value) => {
+  const date = value ? new Date(value) : new Date();
+
+  return Number.isNaN(date.getTime()) ? new Date() : date;
+};
 
 const Calendar = ({
   mode = "new",
   selectedDate: externalSelectedDate,
   onDateSelect,
 }) => {
-  const [selectedDate, setSelectedDate] = useState(() => {
-    if (externalSelectedDate) {
-      const date = new Date(externalSelectedDate);
-      return isNaN(date.getTime()) ? new Date() : date;
-    }
-    return new Date();
-  });
-
-  const [currentMonth, setCurrentMonth] = useState(() => {
-    if (externalSelectedDate) {
-      const date = new Date(externalSelectedDate);
-      return isNaN(date.getTime()) ? new Date() : date;
-    }
-    return new Date();
-  });
-
+  const selectedDate = toValidDate(externalSelectedDate);
+  const [currentMonth, setCurrentMonth] = useState(selectedDate);
   const isEditMode = mode === "edit" || mode === "new";
-
-  useEffect(() => {
-    if (externalSelectedDate) {
-      const date = new Date(externalSelectedDate);
-      if (!isNaN(date.getTime())) {
-        setSelectedDate(date);
-        setCurrentMonth(date);
-      }
-    }
-  }, [externalSelectedDate]);
 
   const handleDateSelect = (day, month, year) => {
     if (mode === "view") return;
 
-    const date = new Date(year, month, day);
-    setSelectedDate(date);
-    if (onDateSelect) {
-      onDateSelect(date);
-    }
-  };
-
-  const formatDate = (date) => {
-    if (!date) return "";
-    const d = new Date(date);
-    if (isNaN(d.getTime())) return "";
-    return d.toLocaleDateString("ru-RU", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "2-digit",
-    });
+    onDateSelect?.(new Date(year, month, day));
   };
 
   const getMonthName = (date) => {
     const month = date.toLocaleDateString("ru-RU", { month: "long" });
-    const year = date.getFullYear();
-    return `${month.charAt(0).toUpperCase() + month.slice(1)} ${year}`;
+
+    return `${month.charAt(0).toUpperCase() + month.slice(1)} ${date.getFullYear()}`;
   };
 
   const getDaysInMonth = (date) => {
     const year = date.getFullYear();
     const month = date.getMonth();
     const firstDay = new Date(year, month, 1);
-    const lastDay = new Date(year, month + 1, 0);
-    const daysInMonth = lastDay.getDate();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
     const startingDay = firstDay.getDay() || 7;
-
     const days = [];
-
     const prevMonthLastDay = new Date(year, month, 0).getDate();
-    for (let i = startingDay - 1; i > 0; i--) {
+
+    for (let i = startingDay - 1; i > 0; i -= 1) {
       days.push({
         day: prevMonthLastDay - i + 1,
         isOtherMonth: true,
@@ -80,7 +46,7 @@ const Calendar = ({
       });
     }
 
-    for (let i = 1; i <= daysInMonth; i++) {
+    for (let i = 1; i <= daysInMonth; i += 1) {
       days.push({
         day: i,
         isOtherMonth: false,
@@ -89,7 +55,8 @@ const Calendar = ({
     }
 
     const remainingDays = 42 - days.length;
-    for (let i = 1; i <= remainingDays; i++) {
+
+    for (let i = 1; i <= remainingDays; i += 1) {
       days.push({
         day: i,
         isOtherMonth: true,
@@ -115,16 +82,15 @@ const Calendar = ({
   const days = getDaysInMonth(currentMonth);
   const today = new Date();
 
-  const isToday = (date) => {
-    return date.toDateString() === today.toDateString();
-  };
+  const isToday = (date) => date.toDateString() === today.toDateString();
 
-  const isSelected = (date) => {
-    return selectedDate && date.toDateString() === selectedDate.toDateString();
-  };
+  const isSelected = (date) =>
+    Boolean(selectedDate) &&
+    date.toDateString() === selectedDate.toDateString();
 
   const isWeekend = (date) => {
     const day = date.getDay();
+
     return day === 0 || day === 6;
   };
 
@@ -135,7 +101,18 @@ const Calendar = ({
         <S.CalendarNav>
           <S.CalendarMonth>{getMonthName(currentMonth)}</S.CalendarMonth>
           <S.NavActions>
-            <S.NavAction onClick={handlePrevMonth}>
+            <S.NavAction
+              onClick={handlePrevMonth}
+              role="button"
+              tabIndex={0}
+              aria-label="Предыдущий месяц"
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  handlePrevMonth();
+                }
+              }}
+            >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="6"
@@ -145,7 +122,18 @@ const Calendar = ({
                 <path d="M5.72945 1.95273C6.09018 1.62041 6.09018 1.0833 5.72945 0.750969C5.36622 0.416344 4.7754 0.416344 4.41218 0.750969L0.528487 4.32883C-0.176162 4.97799 -0.176162 6.02201 0.528487 6.67117L4.41217 10.249C4.7754 10.5837 5.36622 10.5837 5.72945 10.249C6.09018 9.9167 6.09018 9.37959 5.72945 9.04727L1.87897 5.5L5.72945 1.95273Z" />
               </svg>
             </S.NavAction>
-            <S.NavAction onClick={handleNextMonth}>
+            <S.NavAction
+              onClick={handleNextMonth}
+              role="button"
+              tabIndex={0}
+              aria-label="Следующий месяц"
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  handleNextMonth();
+                }
+              }}
+            >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="6"
@@ -168,9 +156,9 @@ const Calendar = ({
             <S.DayName>вс</S.DayName>
           </S.DaysNames>
           <S.Cells>
-            {days.map((day, index) => (
+            {days.map((day) => (
               <S.Cell
-                key={index}
+                key={day.date.toISOString()}
                 $isOtherMonth={day.isOtherMonth}
                 $isWeekend={isWeekend(day.date)}
                 $isCurrent={isToday(day.date)}
@@ -183,6 +171,20 @@ const Calendar = ({
                     day.date.getFullYear(),
                   )
                 }
+                role={isEditMode ? "button" : undefined}
+                tabIndex={isEditMode ? 0 : undefined}
+                onKeyDown={(event) => {
+                  if (!isEditMode) return;
+
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    handleDateSelect(
+                      day.day,
+                      day.date.getMonth(),
+                      day.date.getFullYear(),
+                    );
+                  }
+                }}
               >
                 {day.day}
               </S.Cell>

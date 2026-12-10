@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import * as S from "./PopBrowse.styled";
 import Calendar from "../Calendar/Calendar.jsx";
 import ConfirmModal from "../ConfirmModal/ConfirmModal.jsx";
 import { ButtonLoader } from "../Loader/Loader";
-import { useTasks } from "../../contexts/TaskContext.jsx";
+import { useTasks } from "../../contexts/useTasks";
 import { notifyError, notifySuccess } from "../../utils/toast";
 import { STATUSES, getDateFromTask, isSameDay } from "../../utils/task";
 import { normalize, validateDescription } from "../../utils/validation";
@@ -26,17 +26,6 @@ const PopBrowse = ({ card, onCardUpdate }) => {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
   const [isCloseModalOpen, setIsCloseModalOpen] = useState(false);
-
-  useEffect(() => {
-    if (!card) return;
-
-    setSelectedStatus(card.status || STATUSES[0]);
-    setSelectedDate(getDateFromTask(card));
-    setDescription(card.description || "");
-    setIsEditing(false);
-    setError("");
-    setFieldError("");
-  }, [card]);
 
   const isDirty = useMemo(() => {
     if (!isEditing || !card) return false;
@@ -255,6 +244,7 @@ const PopBrowse = ({ card, onCardUpdate }) => {
 
               <S.CalendarSection>
                 <Calendar
+                  key={`${isEditing}-${selectedDate.toISOString()}`}
                   mode={isEditing ? "edit" : "view"}
                   selectedDate={selectedDate}
                   onDateSelect={handleDateSelect}

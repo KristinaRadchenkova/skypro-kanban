@@ -1,20 +1,10 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { darkTheme, theme as lightTheme } from "../theme/theme";
+import { ThemeModeContext } from "./useThemeMode";
 
 const STORAGE_KEY = "skypro-kanban-theme";
 
-const ThemeModeContext = createContext(null);
-
 const getInitialMode = () => {
-  if (typeof window === "undefined") return "light";
-
   const savedMode = window.localStorage.getItem(STORAGE_KEY);
 
   if (savedMode === "light" || savedMode === "dark") return savedMode;
@@ -51,16 +41,4 @@ export const ThemeModeProvider = ({ children }) => {
       {children}
     </ThemeModeContext.Provider>
   );
-};
-
-export const useThemeMode = () => {
-  const context = useContext(ThemeModeContext);
-
-  if (!context) {
-    throw new Error(
-      "useThemeMode должен использоваться внутри ThemeModeProvider",
-    );
-  }
-
-  return context;
 };

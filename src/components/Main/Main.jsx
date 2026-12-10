@@ -25,7 +25,7 @@ import {
   SkeletonLine,
 } from "./Main.styled";
 import { Container } from "../App.styled";
-import { useTasks } from "../../contexts/TaskContext";
+import { useTasks } from "../../contexts/useTasks";
 import { tasksAPI } from "../../services/api";
 import { notifyError, notifySuccess } from "../../utils/toast";
 import { STATUSES, formatDate, getTopicTheme } from "../../utils/task";
